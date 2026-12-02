@@ -1,0 +1,6 @@
+# Concesionaria Multimarcas del Sur - ventas registradas
+# Un comprobante por linea. Formato:
+# numero|codigoVehiculo|descripcion|nombre|documento|telefono|email|formaDePago|precioVenta|total|fechaIso
+# Las lineas que empiezan con # se ignoran al leer.
+1|AUT-0002|Volkswagen Gol Trend 2021 · Hatchback · 5 puertas|María López|30111222|11 4455-6677||EFECTIVO|6668900.0|6668900.0|2026-11-20T13:17:50.511426400
+2|MOT-0002|Yamaha FZ 25 2026 · Calle / urbana · 249 cc|Juan Pérez|28999888||juan.perez@correo.com|FINANCIADO|6077000.0|6988550.0|2026-11-20T13:17:50.514886500

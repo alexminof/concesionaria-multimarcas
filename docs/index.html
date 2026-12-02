@@ -1,0 +1,2785 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concesionaria Multimarcas · Programa Java explicado e interactivo</title>
+<meta name="description" content="Página interactiva del Trabajo Final Integrador de Programación II: programa Java de consola para una concesionaria multimarcas, con simulador, calculadora de precios, arquitectura y estructura del código.">
+<style>
+:root{
+  --bg:#080d19;
+  --bg-2:#0c1324;
+  --surface:#111a2e;
+  --surface-2:#16213a;
+  --surface-3:#1b2947;
+  --border:#243450;
+  --border-soft:#1b2740;
+  --text:#e7eefb;
+  --muted:#93a5c4;
+  --muted-2:#6f82a3;
+  --accent:#34d399;
+  --accent-2:#22b8a0;
+  --blue:#60a5fa;
+  --amber:#fbbf24;
+  --rose:#fb7185;
+  --violet:#a78bfa;
+  --mono:ui-monospace,SFMono-Regular,"Cascadia Code","Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --radius:16px;
+  --radius-sm:10px;
+  --shadow:0 20px 60px -30px rgba(0,0,0,.85);
+  --max:1180px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{
+  margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+  font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(900px 520px at 12% -8%,rgba(52,211,153,.10),transparent 62%),
+    radial-gradient(760px 480px at 92% 4%,rgba(96,165,250,.10),transparent 60%),
+    radial-gradient(900px 700px at 50% 120%,rgba(167,139,250,.06),transparent 65%);
+}
+::selection{background:rgba(52,211,153,.28);color:#fff}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.18;margin:0;letter-spacing:-.02em;font-weight:700}
+p{margin:0 0 1em}
+ul,ol{margin:0 0 1em;padding-left:1.25em}
+li{margin:.3em 0}
+strong{color:#fff}
+code,kbd,pre{font-family:var(--mono)}
+:not(pre)>code{
+  background:rgba(52,211,153,.09);border:1px solid rgba(52,211,153,.18);
+  color:#a7f3d0;padding:.1em .4em;border-radius:6px;font-size:.88em;
+}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:#04110c;padding:10px 16px;z-index:200;border-radius:0 0 8px 0}
+.skip:focus{left:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+
+/* ---------- barra de progreso y navegación ---------- */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent),var(--blue));z-index:120;box-shadow:0 0 14px rgba(52,211,153,.6);transition:width .08s linear}
+.topnav{
+  position:sticky;top:0;z-index:110;
+  background:rgba(8,13,25,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border-soft);
+}
+.nav-inner{display:flex;align-items:center;gap:18px;height:66px;max-width:var(--max);margin:0 auto;padding:0 24px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text);white-space:nowrap;letter-spacing:-.01em}
+.brand:hover{text-decoration:none}
+.brand-mark{
+  width:32px;height:32px;border-radius:9px;display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(52,211,153,.22),rgba(96,165,250,.18));
+  border:1px solid rgba(52,211,153,.35);color:var(--accent);font-family:var(--mono);font-size:15px;font-weight:700;
+}
+.brand small{display:block;font-size:11px;font-weight:500;color:var(--muted-2);letter-spacing:.04em;text-transform:uppercase}
+.nav-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{
+  color:var(--muted);font-size:13.5px;font-weight:500;padding:8px 11px;border-radius:8px;
+  white-space:nowrap;transition:color .15s,background .15s;
+}
+.nav-links a:hover{color:var(--text);background:rgba(255,255,255,.04);text-decoration:none}
+.nav-links a.active{color:var(--accent);background:rgba(52,211,153,.10)}
+.nav-cta{
+  display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:9px;font-size:13.5px;font-weight:600;
+  color:#04130e;background:var(--accent);border:1px solid var(--accent);white-space:nowrap;
+}
+.nav-cta:hover{background:#4ade80;text-decoration:none}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:82px 0 64px;overflow:hidden}
+.hero::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:54px 54px;
+  mask-image:radial-gradient(700px 420px at 50% 10%,#000 20%,transparent 78%);
+  -webkit-mask-image:radial-gradient(700px 420px at 50% 10%,#000 20%,transparent 78%);
+}
+.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:52px;align-items:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:18px;
+  border:1px solid rgba(52,211,153,.28);background:rgba(52,211,153,.07);padding:6px 12px;border-radius:999px;
+}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.hero h1{font-size:clamp(2.1rem,4.4vw,3.6rem);margin-bottom:20px;letter-spacing:-.035em}
+.hero h1 .grad{background:linear-gradient(100deg,#6ee7b7 10%,#60a5fa 62%,#a78bfa 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:17.5px;color:var(--muted);max-width:60ch;margin-bottom:26px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:26px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:10px;
+  font-size:14.5px;font-weight:600;border:1px solid var(--border);color:var(--text);background:var(--surface);
+  cursor:pointer;transition:transform .15s,border-color .15s,background .15s;font-family:inherit;
+}
+.btn:hover{transform:translateY(-1px);border-color:#35507a;text-decoration:none}
+.btn-primary{background:linear-gradient(140deg,#34d399,#22b8a0);border-color:rgba(52,211,153,.6);color:#04130e}
+.btn-primary:hover{background:linear-gradient(140deg,#4ade80,#2dd4bf);border-color:#6ee7b7}
+.btn-ghost{background:rgba(255,255,255,.02)}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;color:var(--muted);
+  border:1px solid var(--border);background:rgba(255,255,255,.02);padding:5px 10px;border-radius:7px;
+}
+.badge b{color:var(--text);font-weight:600}
+.hero-note{margin-top:18px;font-size:13px;color:var(--muted-2)}
+
+/* terminal del hero */
+.hero-term{
+  border:1px solid var(--border);border-radius:14px;background:linear-gradient(180deg,#0e1626,#0a111e);
+  box-shadow:var(--shadow);overflow:hidden;transform:perspective(1200px) rotateY(-4deg) rotateX(1.5deg);
+  transition:transform .4s ease;
+}
+.hero-term:hover{transform:perspective(1200px) rotateY(0) rotateX(0)}
+.term-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border-soft);background:rgba(255,255,255,.02)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.r{background:#f87171}.dot.y{background:#fbbf24}.dot.g{background:#34d399}
+.term-title{margin-left:6px;font-family:var(--mono);font-size:11.5px;color:var(--muted-2)}
+.term-body{padding:16px 18px;font-family:var(--mono);font-size:12.2px;line-height:1.75;color:#c9d6ea;white-space:pre-wrap;min-height:286px}
+.term-body .c-green{color:var(--accent)}
+.term-body .c-cyan{color:#67e8f9}
+.term-body .c-muted{color:#6f82a3}
+.term-body .c-amber{color:var(--amber)}
+.caret{display:inline-block;width:8px;height:15px;background:var(--accent);vertical-align:-2px;animation:blink 1.05s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- secciones ---------- */
+section{padding:76px 0;border-top:1px solid var(--border-soft)}
+section.tight{padding:56px 0}
+.sec-head{max-width:760px;margin-bottom:36px}
+.sec-kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.sec-kicker::before{content:"";width:26px;height:1px;background:var(--accent);opacity:.7}
+.sec-head h2{font-size:clamp(1.6rem,2.8vw,2.25rem);margin-bottom:14px}
+.sec-head p{color:var(--muted);font-size:16px;margin:0}
+.lead{font-size:17px;color:var(--muted)}
+.small{font-size:13px;color:var(--muted-2)}
+
+/* tarjetas genéricas */
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{
+  background:linear-gradient(180deg,var(--surface),#0e1628);
+  border:1px solid var(--border);border-radius:var(--radius);padding:22px;
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+.card:hover{transform:translateY(-3px);border-color:#31517a;box-shadow:0 18px 50px -34px rgba(52,211,153,.35)}
+.card h3{font-size:16.5px;margin-bottom:8px;display:flex;align-items:center;gap:9px}
+.card p{color:var(--muted);font-size:14.2px;margin:0}
+.card ul{color:var(--muted);font-size:14px;margin:10px 0 0}
+.icon{
+  width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(52,211,153,.10);border:1px solid rgba(52,211,153,.22);color:var(--accent);font-size:14px;font-family:var(--mono);
+}
+.icon.blue{background:rgba(96,165,250,.10);border-color:rgba(96,165,250,.24);color:var(--blue)}
+.icon.amber{background:rgba(251,191,36,.10);border-color:rgba(251,191,36,.24);color:var(--amber)}
+.icon.violet{background:rgba(167,139,250,.10);border-color:rgba(167,139,250,.24);color:var(--violet)}
+.icon.rose{background:rgba(251,113,133,.10);border-color:rgba(251,113,133,.24);color:var(--rose)}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px dashed var(--border-soft);font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--muted)}
+.kv b{font-family:var(--mono);font-weight:600;text-align:right}
+
+/* ---------- simulador ---------- */
+.sim-shell{
+  border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;
+  background:linear-gradient(180deg,#0d1526,#080e1a);box-shadow:var(--shadow);
+}
+.sim-top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border-soft);background:rgba(255,255,255,.022);flex-wrap:wrap}
+.sim-top .term-title{font-size:12px}
+.sim-legend{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted-2);font-family:var(--mono)}
+.sim-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+.sim-body{display:grid;grid-template-columns:1fr 300px;min-height:480px}
+.sim-screen{display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--border-soft)}
+.sim-out{
+  flex:1;padding:18px;overflow-y:auto;max-height:520px;min-height:420px;
+  font-family:var(--mono);font-size:12.4px;line-height:1.65;color:#c9d6ea;
+}
+.sim-out .line{white-space:pre-wrap;word-break:break-word}
+.sim-out .sep{color:#3b4d6d;white-space:pre;overflow:hidden}
+.sim-out .titulo{color:#67e8f9;font-weight:700;margin-top:10px}
+.sim-out .info{color:#8697b4}
+.sim-out .ok{color:var(--accent)}
+.sim-out .warn{color:var(--amber)}
+.sim-out .err{color:#fda4af}
+.sim-out .echo{color:#e7eefb;font-weight:600}
+.sim-out .prompt{color:#a7f3d0}
+.sim-out .muted{color:#677a99}
+.sim-out .blank{height:8px}
+.sim-out table{width:100%;border-collapse:collapse;margin:10px 0 12px;font-size:11.6px;font-family:var(--mono)}
+.sim-out th{text-align:left;color:#8fa6c8;font-weight:600;border-bottom:1px solid var(--border);padding:6px 7px;white-space:nowrap;background:rgba(255,255,255,.02)}
+.sim-out td{padding:6px 7px;border-bottom:1px solid rgba(36,52,80,.55);white-space:nowrap}
+.sim-out tbody tr:hover td{background:rgba(255,255,255,.025)}
+.sim-out .num{text-align:right}
+.sim-out .ficha{background:rgba(255,255,255,.025);border:1px solid var(--border-soft);border-radius:9px;padding:12px 14px;margin:10px 0;white-space:pre-wrap;font-size:12px;color:#c3d2e8}
+.sim-out .vtag{font-size:10.5px;padding:1px 7px;border-radius:99px;border:1px solid var(--border);color:var(--muted)}
+.sim-out .vtag.disponible{color:#6ee7b7;border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.08)}
+.sim-out .vtag.reservado{color:#fcd34d;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.08)}
+.sim-out .vtag.vendido{color:#fda4af;border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.08)}
+.sim-out .report{margin:12px 0;border:1px solid var(--border-soft);border-radius:10px;overflow:hidden}
+.sim-out .report .rrow{display:flex;justify-content:space-between;gap:12px;padding:7px 12px;border-bottom:1px solid rgba(36,52,80,.5);font-size:12px}
+.sim-out .report .rrow:last-child{border-bottom:0}
+.sim-out .report .rlabel{color:#8fa6c8}
+.sim-out .report .rval{color:#e7eefb;text-align:right}
+.sim-out .bars{margin:8px 0 12px}
+.sim-out .bar-row{display:grid;grid-template-columns:120px 34px 1fr;gap:8px;align-items:center;font-size:11.6px;padding:2px 0}
+.sim-out .bar-track{height:7px;background:rgba(255,255,255,.05);border-radius:99px;overflow:hidden}
+.sim-out .bar-fill{height:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent));border-radius:99px;min-width:2px}
+.sim-out .bar-label{color:#9db0cd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sim-out .bar-num{color:#e7eefb;text-align:right;font-variant-numeric:tabular-nums}
+.sim-input-area{padding:12px 16px 16px;border-top:1px solid var(--border-soft);background:rgba(255,255,255,.018)}
+.sim-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+.chip{
+  font-family:var(--mono);font-size:11.3px;padding:4px 9px;border-radius:6px;cursor:pointer;
+  background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.25);color:#bfdbfe;
+  transition:background .12s,border-color .12s,transform .12s;
+}
+.chip:hover{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.5);transform:translateY(-1px)}
+.chip.hidden{display:none}
+.sim-inputrow{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:9px;background:#070d17;padding:8px 12px}
+.sim-inputrow .ps1{color:var(--accent);font-family:var(--mono);font-size:13px;flex:0 0 auto}
+#simInput{
+  flex:1;background:transparent;border:0;outline:none;color:#e7eefb;font-family:var(--mono);font-size:13px;min-width:0;
+  caret-color:var(--accent);
+}
+#simInput::placeholder{color:#43536e}
+#simInput:disabled{opacity:.5}
+.sim-send{padding:5px 12px;border-radius:6px;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.35);color:#a7f3d0;font-family:var(--mono);font-size:11.5px;cursor:pointer}
+.sim-send:hover{background:rgba(52,211,153,.24)}
+.sim-side{padding:18px;display:flex;flex-direction:column;gap:14px;background:rgba(255,255,255,.012)}
+.sim-side h4{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);font-family:var(--mono);margin-bottom:2px}
+.sim-side p{font-size:12.5px;color:var(--muted);margin:0}
+.sim-side .side-stat{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-bottom:1px dashed var(--border-soft)}
+.sim-side .side-stat:last-child{border-bottom:0}
+.sim-side .side-stat span{color:var(--muted-2)}
+.sim-side .side-stat b{font-family:var(--mono);color:var(--text);font-weight:600}
+.sim-side .hint{border:1px solid rgba(251,191,36,.2);background:rgba(251,191,36,.05);border-radius:9px;padding:10px 12px;font-size:12px;color:#e7d8ae}
+.sim-side .hint code{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.2);color:#fcd34d}
+.sim-side .reset{width:100%;justify-content:center;font-size:12.5px;padding:8px 12px}
+.sim-foot{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--muted-2)}
+.sim-foot span{display:inline-flex;align-items:center;gap:6px}
+.sim-foot i{width:5px;height:5px;border-radius:50%;background:var(--accent);display:inline-block}
+
+/* ---------- calculadora ---------- */
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.panel{background:linear-gradient(180deg,var(--surface),#0e1628);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+.panel h3{font-size:17px;margin-bottom:4px}
+.panel .sub{font-size:13px;color:var(--muted-2);margin-bottom:18px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.field .help{font-size:11.5px;color:var(--muted-2);margin-top:5px}
+input[type=text],input[type=number],select{
+  width:100%;background:#080e1a;border:1px solid var(--border);border-radius:8px;color:var(--text);
+  padding:10px 12px;font-family:var(--mono);font-size:13.5px;outline:none;transition:border-color .15s,box-shadow .15s;
+}
+input[type=text]:focus,input[type=number]:focus,select:focus{border-color:rgba(52,211,153,.6);box-shadow:0 0 0 3px rgba(52,211,153,.10)}
+select{
+  appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px;
+}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg{display:flex;background:#080e1a;border:1px solid var(--border);border-radius:9px;padding:3px;gap:3px}
+.seg button{
+  flex:1;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:600;
+  padding:7px 8px;border-radius:6px;cursor:pointer;transition:background .15s,color .15s;
+}
+.seg button.active{background:rgba(52,211,153,.16);color:#a7f3d0;box-shadow:inset 0 0 0 1px rgba(52,211,153,.25)}
+.result-card{position:sticky;top:88px}
+.price-big{font-family:var(--mono);font-size:clamp(1.7rem,3.4vw,2.4rem);font-weight:700;color:#a7f3d0;letter-spacing:-.03em;line-height:1.1}
+.price-big small{font-size:.42em;color:var(--muted-2);font-weight:500;letter-spacing:0}
+.price-label{font-size:11.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted-2);font-family:var(--mono);margin-bottom:6px}
+.breakdown{margin-top:18px;border-top:1px solid var(--border-soft);padding-top:8px}
+.breakdown .kv{font-size:13px;padding:7px 0}
+.breakdown .kv b{font-family:var(--mono)}
+.total-row{margin-top:14px;padding:14px;border-radius:10px;background:rgba(96,165,250,.06);border:1px solid rgba(96,165,250,.22)}
+.total-row .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.total-row .amt{font-family:var(--mono);font-size:1.28rem;font-weight:700;color:#bfdbfe}
+.total-row .desc{font-size:12px;color:var(--muted);margin-top:4px}
+.formula{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin-top:10px;line-height:1.7;word-break:break-word}
+.formula b{color:#a7f3d0;font-weight:600}
+.alert{border:1px solid rgba(251,113,133,.3);background:rgba(251,113,133,.07);color:#fecdd3;border-radius:8px;padding:9px 12px;font-size:12.5px;margin-top:12px;display:none}
+.alert.show{display:block}
+.rates{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rate-pill{font-family:var(--mono);font-size:11px;padding:5px 9px;border-radius:6px;border:1px solid var(--border);color:var(--muted);background:rgba(255,255,255,.02)}
+.rate-pill b{color:var(--accent);font-weight:600}
+
+/* ---------- arquitectura ---------- */
+.arch{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:start}
+.layer-stack{display:flex;flex-direction:column;gap:8px}
+.layer{
+  border:1px solid var(--border);border-radius:11px;padding:14px 16px;cursor:pointer;background:var(--surface);
+  transition:border-color .15s,background .15s,transform .15s;position:relative;
+}
+.layer:hover{border-color:#35507a;transform:translateX(2px)}
+.layer.active{border-color:rgba(52,211,153,.55);background:rgba(52,211,153,.06);box-shadow:0 0 0 1px rgba(52,211,153,.12) inset}
+.layer-top{display:flex;align-items:center;gap:10px}
+.layer-name{font-family:var(--mono);font-size:14px;font-weight:600}
+.layer-tag{margin-left:auto;font-size:10.5px;color:var(--muted-2);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.layer p{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.layer-arrow{text-align:center;color:#3f5578;font-size:12px;line-height:1;margin:-3px 0}
+.dep-note{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);text-align:center;margin-top:6px}
+.layer-detail{background:linear-gradient(180deg,var(--surface),#0e1628);border:1px solid var(--border);border-radius:var(--radius);padding:24px;min-height:300px}
+.layer-detail h3{font-size:18px;margin-bottom:4px;display:flex;align-items:center;gap:9px}
+.layer-detail .tagline{font-family:var(--mono);font-size:11.5px;color:var(--accent);margin-bottom:16px}
+.layer-detail p{font-size:14px;color:var(--muted)}
+.layer-detail h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted-2);margin:18px 0 8px;font-family:var(--mono)}
+.layer-detail ul{font-size:13.5px;color:var(--muted);margin:0}
+.files-mini{display:flex;flex-wrap:wrap;gap:6px}
+.files-mini code{background:rgba(96,165,250,.07);border-color:rgba(96,165,250,.18);color:#bfdbfe;font-size:11.5px}
+.principle{display:flex;gap:12px;padding:12px 0;border-bottom:1px dashed var(--border-soft)}
+.principle:last-child{border-bottom:0}
+.principle .num{font-family:var(--mono);font-size:11px;color:var(--accent);flex:0 0 22px;padding-top:2px}
+.principle div{font-size:13.5px;color:var(--muted)}
+.principle b{color:var(--text);display:block;font-size:13.5px;margin-bottom:2px}
+
+/* ---------- clases ---------- */
+.class-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:start}
+.tree{background:linear-gradient(180deg,var(--surface),#0e1628);border:1px solid var(--border);border-radius:var(--radius);padding:24px 20px 26px}
+.tree-node{
+  display:block;width:100%;text-align:left;font-family:var(--mono);font-size:12.5px;color:var(--text);
+  background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:10px 12px;cursor:pointer;
+  transition:border-color .15s,background .15s;
+}
+.tree-node:hover{border-color:#3d5f8c;background:var(--surface-3)}
+.tree-node.active{border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.08);box-shadow:0 0 0 1px rgba(52,211,153,.15) inset}
+.tree-node .node-type{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);margin-bottom:2px}
+.tree-node.interface{border-style:dashed;border-color:rgba(251,191,36,.35)}
+.tree-node.interface .node-type{color:var(--amber)}
+.tree-node.abstract .node-type{color:var(--violet)}
+.tree-connector{height:22px;margin-left:26px;border-left:1px dashed #38506f;position:relative}
+.tree-connector span{position:absolute;left:8px;top:3px;font-family:var(--mono);font-size:10px;color:var(--muted-2)}
+.tree-children{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;position:relative}
+.tree-children::before{content:"";position:absolute;left:12%;right:12%;top:-12px;border-top:1px dashed #38506f}
+.tree-children .tree-node::before{content:"";position:absolute}
+.tree-children > div{position:relative;padding-top:12px}
+.tree-children > div::before{content:"";position:absolute;left:50%;top:0;height:12px;border-left:1px dashed #38506f}
+.class-detail{background:linear-gradient(180deg,var(--surface),#0e1628);border:1px solid var(--border);border-radius:var(--radius);padding:24px;min-height:360px;position:sticky;top:88px}
+.class-detail h3{font-size:19px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.class-detail .kind{font-family:var(--mono);font-size:10.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--border);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.class-detail p{font-size:13.8px;color:var(--muted);margin:10px 0}
+.class-detail h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted-2);margin:16px 0 7px;font-family:var(--mono)}
+.member{font-family:var(--mono);font-size:12px;color:#c3d2e8;padding:5px 0;border-bottom:1px dashed var(--border-soft);display:flex;gap:8px}
+.member:last-child{border-bottom:0}
+.member .sig{color:var(--muted-2)}
+.member .ret{color:var(--blue);margin-left:auto;flex:0 0 auto}
+.class-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-family:var(--mono);font-size:10.5px;padding:3px 8px;border-radius:5px;background:rgba(167,139,250,.09);border:1px solid rgba(167,139,250,.22);color:#c4b5fd}
+
+/* ---------- archivos ---------- */
+.file-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.file-tools input{flex:1;min-width:220px;max-width:420px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filter{
+  font-family:var(--mono);font-size:11px;padding:5px 9px;border-radius:6px;background:transparent;
+  border:1px solid var(--border);color:var(--muted);cursor:pointer;
+}
+.filter:hover{border-color:#35507a;color:var(--text)}
+.filter.active{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.4);color:#a7f3d0}
+.file-list{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.file-row{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) 64px;gap:14px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--border-soft);font-size:12.8px}
+.file-row:last-child{border-bottom:0}
+.file-row:hover{background:rgba(255,255,255,.022)}
+.file-path{font-family:var(--mono);color:#cfe0f7;word-break:break-word}
+.file-path .dir{color:#5f7699}
+.file-desc{color:var(--muted);font-size:12.2px}
+.file-lines{font-family:var(--mono);color:var(--muted-2);text-align:right;font-size:11.5px}
+.file-count{font-size:12px;color:var(--muted-2);margin-top:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.layer-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.ld-modelo{background:var(--violet)}.ld-negocio{background:var(--accent)}.ld-consola{background:var(--blue)}
+.ld-excepciones{background:var(--rose)}.ld-util{background:var(--amber)}.ld-raiz{background:#94a3b8}.ld-test{background:#f472b6}
+
+/* ---------- requisitos ---------- */
+.req-list{display:flex;flex-direction:column;gap:10px}
+details.req{
+  border:1px solid var(--border);border-radius:11px;background:linear-gradient(180deg,var(--surface),#0e1628);
+  overflow:hidden;transition:border-color .15s;
+}
+details.req[open]{border-color:#31517a}
+details.req summary{
+  list-style:none;cursor:pointer;padding:15px 18px;display:flex;align-items:center;gap:12px;
+  font-size:14.5px;font-weight:600;color:var(--text);
+}
+details.req summary::-webkit-details-marker{display:none}
+details.req summary .rnum{
+  font-family:var(--mono);font-size:11px;color:var(--accent);border:1px solid rgba(52,211,153,.3);
+  background:rgba(52,211,153,.07);width:26px;height:26px;border-radius:7px;display:grid;place-items:center;flex:0 0 auto;
+}
+details.req summary .chev{margin-left:auto;color:var(--muted-2);transition:transform .2s;font-size:12px}
+details.req[open] summary .chev{transform:rotate(180deg)}
+.req-body{padding:0 18px 18px 56px;font-size:13.5px;color:var(--muted)}
+.req-body p{margin:0 0 10px}
+.req-body .where{font-family:var(--mono);font-size:11.5px;color:#a7f3d0;background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.18);border-radius:6px;padding:2px 7px;display:inline-block;margin:2px 4px 2px 0;word-break:break-all}
+.req-body ul{margin:6px 0 0}
+
+/* ---------- código ---------- */
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:0;border-bottom:1px solid var(--border);padding:0 4px}
+.tab{
+  background:transparent;border:0;border-bottom:2px solid transparent;color:var(--muted);
+  font-family:var(--mono);font-size:12px;padding:10px 12px;cursor:pointer;
+}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.code-wrap{position:relative;background:#060b14;border:1px solid var(--border);border-top:0;border-radius:0 0 var(--radius) var(--radius);overflow:hidden}
+.code-head{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--border-soft);font-family:var(--mono);font-size:11px;color:var(--muted-2);background:rgba(255,255,255,.02)}
+.code-head .path{margin-left:auto}
+.copy{
+  font-family:var(--mono);font-size:10.5px;padding:3px 8px;border-radius:5px;background:rgba(255,255,255,.04);
+  border:1px solid var(--border);color:var(--muted);cursor:pointer;
+}
+.copy:hover{color:var(--text);border-color:#35507a}
+pre.code{margin:0;padding:16px 18px;overflow-x:auto;font-size:12.3px;line-height:1.7;color:#c9d6ea;tab-size:4}
+.code .kw{color:#c4b5fd}
+.code .str{color:#86efac}
+.code .cm{color:#5f7699;font-style:italic}
+.code .num{color:#fcd34d}
+.code .type{color:#67e8f9}
+.code .fn{color:#93c5fd}
+.code-panel{display:none}
+.code-panel.active{display:block}
+
+/* ---------- ejecutar ---------- */
+.run-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
+.step{display:flex;gap:14px;padding:14px 0;border-bottom:1px dashed var(--border-soft)}
+.step:last-child{border-bottom:0}
+.step .sn{width:28px;height:28px;flex:0 0 auto;border-radius:8px;display:grid;place-items:center;font-family:var(--mono);font-size:12px;color:var(--accent);background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.22)}
+.step h4{font-size:14.5px;margin-bottom:4px}
+.step p{font-size:13px;color:var(--muted);margin:0}
+.cmd{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#060b14;border:1px solid var(--border);border-radius:8px;padding:9px 12px;margin-top:9px;font-family:var(--mono);font-size:12px;color:#a7f3d0;overflow-x:auto}
+.cmd code{color:inherit;background:none;border:0;padding:0;font-size:12px}
+.cmd .copy{flex:0 0 auto}
+.expected{background:#060b14;border:1px solid var(--border);border-radius:9px;padding:13px 15px;font-family:var(--mono);font-size:11.8px;line-height:1.75;color:#c9d6ea;white-space:pre-wrap;overflow-x:auto}
+.expected .g{color:var(--accent)}
+.callout{border-left:3px solid var(--amber);background:rgba(251,191,36,.055);border-radius:0 9px 9px 0;padding:12px 16px;font-size:13px;color:#e8dbb6;margin-top:16px}
+.callout b{color:#fde68a}
+.callout.info{border-left-color:var(--blue);background:rgba(96,165,250,.055);color:#cddffb}
+.callout.info b{color:#bfdbfe}
+
+/* ---------- pie ---------- */
+footer{border-top:1px solid var(--border-soft);padding:38px 0 46px;background:rgba(0,0,0,.15)}
+.foot-grid{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.foot-brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.foot-meta{font-size:12.5px;color:var(--muted-2);line-height:1.9}
+.foot-links{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px}
+.foot-links a{color:var(--muted)}
+.foot-bottom{margin-top:26px;padding-top:18px;border-top:1px solid var(--border-soft);display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-size:11.5px;color:var(--muted-2);font-family:var(--mono)}
+
+/* ---------- animación ---------- */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}
+.reveal.in{opacity:1;transform:none}
+.reveal.d1{transition-delay:.06s}.reveal.d2{transition-delay:.12s}.reveal.d3{transition-delay:.18s}
+
+/* ---------- responsive ---------- */
+@media (max-width:1024px){
+  .hero-grid,.arch,.class-layout,.calc-grid,.run-grid{grid-template-columns:1fr}
+  .hero-term{transform:none}
+  .sim-body{grid-template-columns:1fr}
+  .sim-screen{border-right:0;border-bottom:1px solid var(--border-soft)}
+  .sim-side{flex-direction:row;flex-wrap:wrap;align-items:flex-start}
+  .sim-side > *{flex:1 1 200px}
+  .class-detail{position:static}
+  .result-card{position:static}
+  .g4{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:1120px) and (min-width:761px){
+  .nav-inner{height:auto;flex-wrap:wrap;gap:6px 12px;padding:9px 16px}
+  .brand{order:1}
+  .nav-cta{order:2;margin-left:auto}
+  .nav-links{order:3;width:100%;margin-left:0;flex-wrap:wrap;row-gap:2px;overflow:visible}
+  .nav-links a{font-size:12.5px;padding:6px 7px}
+}
+@media (max-width:760px){
+  .wrap{padding:0 16px}
+  .nav-inner{padding:0 16px;gap:10px}
+  .brand small{display:none}
+  .nav-links{display:none}
+  .nav-cta{margin-left:auto;padding:7px 11px;font-size:12.5px}
+  .hero{padding:56px 0 46px}
+  .hero p.lead{font-size:15.5px}
+  section{padding:56px 0}
+  .g3,.g2,.g4{grid-template-columns:1fr}
+  .sim-out{max-height:440px;min-height:340px;font-size:11.7px}
+  .sim-out th:nth-child(4),.sim-out td:nth-child(4),.sim-out th:nth-child(6),.sim-out td:nth-child(6){display:none}
+  .sim-side{flex-direction:column}
+  .file-row{grid-template-columns:1fr 54px;gap:8px}
+  .file-desc{display:none}
+  .req-body{padding-left:18px}
+  .tree-children{grid-template-columns:1fr;gap:8px}
+  .tree-children::before,.tree-children > div::before{display:none}
+  .tree-children > div{padding-top:0}
+  .tree-connector{height:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto !important}
+  .reveal{opacity:1;transform:none;transition:none}
+  .hero-term{transform:none}
+  .caret{animation:none}
+  .card:hover,.layer:hover,.btn:hover,.chip:hover{transform:none}
+}
+@media print{
+  .topnav,.sim-shell,.hero-term,#progress,.nav-cta{display:none}
+  body{background:#fff;color:#111}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<div id="progress" aria-hidden="true"></div>
+<nav class="topnav" aria-label="Navegación principal">
+  <div class="nav-inner">
+    <a class="brand" href="#inicio">
+      <span class="brand-mark" aria-hidden="true">CM</span>
+      <span>Concesionaria Multimarcas<small>Programación II · 2026</small></span>
+    </a>
+    <div class="nav-links">
+      <a href="#vision">Visión</a>
+      <a href="#funciones">Funciones</a>
+      <a href="#simulador">Simulador</a>
+      <a href="#precio">Precios</a>
+      <a href="#arquitectura">Arquitectura</a>
+      <a href="#clases">Clases</a>
+      <a href="#archivos">Archivos</a>
+      <a href="#requisitos">Requisitos</a>
+      <a href="#codigo">Código</a>
+      <a href="#ejecutar">Ejecutar</a>
+    </div>
+    <a class="nav-cta" href="#simulador">Probar ahora</a>
+  </div>
+</nav>
+
+<main id="contenido">
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="inicio">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Trabajo Final Integrador · Java</div>
+        <h1>Un sistema de concesionaria <span class="grad">que se entiende por dentro</span>.</h1>
+        <p class="lead">
+          Programa de consola para administrar el catálogo y las ventas de autos, camionetas y motos,
+          nuevas y usadas. Acá podés probar su lógica sin instalar nada, ver cómo calcula cada precio
+          y recorrer la arquitectura completa del código.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#simulador">Abrir el simulador →</a>
+          <a class="btn btn-ghost" href="#arquitectura">Ver la arquitectura</a>
+        </div>
+        <div class="badges">
+          <span class="badge"><b>35</b> clases Java</span>
+          <span class="badge"><b>23</b> pruebas OK</span>
+          <span class="badge"><b>0</b> dependencias</span>
+          <span class="badge"><b>JDK</b> 17+</span>
+          <span class="badge"><b>v</b>1.0.0</span>
+        </div>
+        <p class="hero-note">Todo lo que ves funciona sin internet: es un único archivo HTML autocontenido.</p>
+      </div>
+      <div class="hero-term" aria-hidden="true">
+        <div class="term-bar">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span class="term-title">concesionaria — consola</span>
+        </div>
+        <div class="term-body" id="heroTerm"><span class="c-cyan">================================================================</span>
+  <span class="c-green">CONCESIONARIA MULTIMARCAS DEL SUR</span>
+  Sistema de catálogo y ventas · v1.0.0
+<span class="c-cyan">================================================================</span>
+  Unidades: 12   Ventas: 2    Disponibles: 9
+
+  1) Registrar vehículo            6) Registrar venta
+  2) Listar catálogo               7) Eliminar vehículo
+  3) Buscar vehículo               8) Reportes y ventas
+  4) Actualizar precio             9) Cargar datos de ejemplo
+  5) Reservar o liberar reserva    0) Salir
+
+<span class="c-cyan">================================================================</span>
+<span class="c-muted">Escriba '*' en cualquier paso para cancelar la operación en curso.</span>
+
+<span class="c-green">Opción (0 a 9):</span> 8
+<span class="c-amber">=== REPORTE DE INVENTARIO ===</span>
+Unidades: 12  |  Disponibles: 9
+Precio promedio disponible : $ 18.407.029,63
+<span class="caret"></span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= VISIÓN ================= -->
+<section id="vision">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">El programa</div>
+      <h2>Una concesionaria multimarcas, resuelta con dominio propio</h2>
+      <p>
+        La dirección vende tres familias de vehículos —automóviles, camionetas y motocicletas—, tanto
+        0 km como usados. El sistema permite cargarlos, buscarlos, reservarlos, venderlos y obtener
+        reportes, con reglas de negocio reales y mensajes claros para el operador.
+      </p>
+    </div>
+    <div class="grid g3">
+      <article class="card reveal">
+        <h3><span class="icon">1</span> Datos que pide la dirección</h3>
+        <p>Marca, modelo, año, color y carrocería —o tipo de motocicleta— en cada unidad, más precio, condición, kilometraje y estado comercial.</p>
+        <ul>
+          <li>Identidad interna: <code>AUT-0001</code>, <code>CAM-0002</code>, <code>MOT-0003</code>.</li>
+          <li>Patente normalizada y única.</li>
+          <li>Ficha comercial lista para mostrar.</li>
+        </ul>
+      </article>
+      <article class="card reveal d1">
+        <h3><span class="icon blue">2</span> Reglas que no se olvidan</h3>
+        <p>El precio se calcula con polimorfismo: cada tipo aplica su propia depreciación y la base impone la fórmula común y el redondeo.</p>
+        <ul>
+          <li>0 km: recargo del 3 % por entrega y patentamiento.</li>
+          <li>Usado: depreciación por años y kilómetros, con tope por tipo.</li>
+          <li>Forma de pago: descuento o recargo sobre el total.</li>
+        </ul>
+      </article>
+      <article class="card reveal d2">
+        <h3><span class="icon amber">3</span> Capas con una sola dirección</h3>
+        <p><code>consola</code> → <code>negocio</code> → <code>modelo</code>, con <code>excepciones</code> y <code>util</code> como apoyo transversal.</p>
+        <ul>
+          <li>La consola no decide precios.</li>
+          <li>El negocio no imprime ni lee teclado.</li>
+          <li>El modelo no conoce formularios.</li>
+        </ul>
+      </article>
+    </div>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card reveal">
+        <h3><span class="icon violet">✎</span> El problema que resuelve</h3>
+        <p>
+          Sin un modelo claro, cada alta termina con datos inconsistentes: un 0 km con kilómetros,
+          dos unidades con la misma patente, un usado sin dominio o un precio que no coincide con lo
+          facturado. El sistema centraliza esas validaciones en la capa de negocio y deja el catálogo
+          siempre coherente.
+        </p>
+      </div>
+      <div class="card reveal d1">
+        <h3><span class="icon rose">✓</span> Qué se entrega</h3>
+        <ul>
+          <li><strong>Programa Java</strong>: 35 archivos, compilable con <code>javac</code>.</li>
+          <li><strong>Documento de release</strong>: alcance, evidencias y limitaciones.</li>
+          <li><strong>Esta página</strong>: explicación interactiva y autocontenida.</li>
+          <li><strong>23 pruebas</strong> funcionales sin librerías externas.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FUNCIONES ================= -->
+<section id="funciones">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">Operación</div>
+      <h2>Diez opciones de menú, un circuito comercial completo</h2>
+      <p>Cada opción existe en el programa real y se puede probar en el simulador. Ninguna pantalla mezcla reglas de negocio con presentación.</p>
+    </div>
+    <div class="grid g3">
+      <article class="card reveal">
+        <h3><span class="icon">1</span> Registrar vehículo</h3>
+        <p>Alta guiada con elección de tipo, marca, color y condición; valida cada dato al ingresarlo, muestra una vista previa y pide confirmación.</p>
+      </article>
+      <article class="card reveal d1">
+        <h3><span class="icon">2</span> Listar catálogo</h3>
+        <p>Tabla completa o filtrada por tipo, marca, condición, estado comercial o texto libre. Columnas alineadas y truncado controlado.</p>
+      </article>
+      <article class="card reveal d2">
+        <h3><span class="icon">3</span> Buscar vehículo</h3>
+        <p>Por código interno, por dominio/patente o por texto en marca, modelo, código y dominio. Devuelve la ficha comercial.</p>
+      </article>
+      <article class="card reveal">
+        <h3><span class="icon blue">4</span> Actualizar precio</h3>
+        <p>Cambia el precio base de una unidad no vendida y recalcula el precio de venta con la misma regla polimórfica.</p>
+      </article>
+      <article class="card reveal d1">
+        <h3><span class="icon blue">5</span> Reservar / liberar</h3>
+        <p>Transición <code>DISPONIBLE ⇄ RESERVADO</code> con validación del estado actual. Una unidad reservada no se puede vender.</p>
+      </article>
+      <article class="card reveal d2">
+        <h3><span class="icon blue">6</span> Registrar venta</h3>
+        <p>Captura comprador, documento, contacto y forma de pago; calcula el total y emite un comprobante histórico inmutable.</p>
+      </article>
+      <article class="card reveal">
+        <h3><span class="icon amber">7</span> Eliminar vehículo</h3>
+        <p>Baja del catálogo con confirmación. Se rechaza si la unidad ya tiene una venta registrada, para no romper el historial.</p>
+      </article>
+      <article class="card reveal d1">
+        <h3><span class="icon amber">8</span> Reportes y ventas</h3>
+        <p>Conteos por tipo, marca, condición y estado; promedio y valor del stock disponible; unidad más cara y más barata; facturación.</p>
+      </article>
+      <article class="card reveal d2">
+        <h3><span class="icon amber">9</span> Datos de ejemplo</h3>
+        <p>Reinicia el catálogo con 12 unidades, 2 ventas cerradas y 1 camioneta reservada, pasando por las mismas reglas que un alta manual.</p>
+      </article>
+    </div>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card reveal">
+        <h3><span class="icon violet">↩</span> Controles de carga</h3>
+        <ul>
+          <li><code>*</code> cancela la operación en curso sin cerrar el programa.</li>
+          <li>Reintento automático con mensaje que muestra lo tipeado.</li>
+          <li>Importes como <code>15000000</code>, <code>15.000.000,50</code> o <code>15000000.50</code>.</li>
+          <li>Confirmaciones S/N antes de toda operación destructiva.</li>
+        </ul>
+      </div>
+      <div class="card reveal d1">
+        <h3><span class="icon rose">⚑</span> Límites deliberados</h3>
+        <ul>
+          <li>Los datos viven en memoria: se pierden al cerrar.</li>
+          <li>Sin usuarios ni auditoría de cambios.</li>
+          <li>Tabla pensada para 130 columnas de ancho.</li>
+          <li>La antigüedad se calcula contra 2026.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SIMULADOR ================= -->
+<section id="simulador">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">Probá el programa</div>
+      <h2>Simulador de consola</h2>
+      <p>
+        Reproduce el menú real y sus reglas: altas, filtros, reservas, ventas, bajas y reportes.
+        Escribí el número de la opción y presioná <kbd>Enter</kbd>, o usá los botones.
+        Escribí <code>*</code> para cancelar una operación en curso.
+      </p>
+    </div>
+    <div class="sim-shell reveal">
+      <div class="sim-top">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="term-title">concesionaria — java -jar dist/concesionaria.jar</span>
+        <div class="sim-legend">
+          <span><i style="background:#34d399"></i>OK</span>
+          <span><i style="background:#fbbf24"></i>Aviso</span>
+          <span><i style="background:#fb7185"></i>Error</span>
+        </div>
+      </div>
+      <div class="sim-body">
+        <div class="sim-screen">
+          <div class="sim-out" id="simOut" role="log" aria-live="polite" aria-label="Salida de la consola simulada"></div>
+          <div class="sim-input-area">
+            <div class="sim-chips" id="simChips"></div>
+            <form class="sim-inputrow" id="simForm" autocomplete="off">
+              <span class="ps1" aria-hidden="true">›</span>
+              <label for="simInput" class="skip">Entrada de la consola simulada</label>
+              <input id="simInput" type="text" placeholder="Escribí una opción…" autocomplete="off" spellcheck="false">
+              <button class="sim-send" type="submit">Enter</button>
+            </form>
+          </div>
+        </div>
+        <aside class="sim-side">
+          <div>
+            <h4>Estado del catálogo</h4>
+            <div class="side-stat"><span>Unidades</span><b id="simStatTotal">12</b></div>
+            <div class="side-stat"><span>Disponibles</span><b id="simStatDisp">9</b></div>
+            <div class="side-stat"><span>Reservadas</span><b id="simStatRes">1</b></div>
+            <div class="side-stat"><span>Vendidas</span><b id="simStatVend">2</b></div>
+            <div class="side-stat"><span>Ventas</span><b id="simStatVentas">2</b></div>
+            <div class="side-stat"><span>Facturación</span><b id="simStatFact">—</b></div>
+          </div>
+          <div class="hint">
+            <strong>Atajos</strong><br>
+            <code>*</code> cancela la operación · <code>0</code> vuelve o sale · Enter envía.
+          </div>
+          <button class="btn btn-ghost reset" id="simReset" type="button">↻ Reiniciar simulación</button>
+          <p>El simulador omite la pausa “Presione ENTER para continuar” y muestra el menú de nuevo al terminar cada operación.</p>
+        </aside>
+      </div>
+    </div>
+    <div class="sim-foot">
+      <span><i></i> Mismas fórmulas de precio y validaciones que el código Java</span>
+      <span><i></i> Los cambios no salen de esta página</span>
+      <span><i></i> Nada se guarda al recargar</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CALCULADORA ================= -->
+<section id="precio">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">Regla de negocio</div>
+      <h2>Calculadora de precio de venta</h2>
+      <p>
+        La misma lógica de <code>Vehiculo.calcularPrecioVenta()</code> y <code>FormaDePago</code>.
+        Cambiá los datos y observá cómo se descompone el resultado.
+      </p>
+    </div>
+    <div class="calc-grid">
+      <div class="panel reveal">
+        <h3>Datos de la unidad</h3>
+        <p class="sub">La antigüedad se toma contra el año de referencia 2026.</p>
+        <div class="field">
+          <label for="calcTipo">Tipo de vehículo</label>
+          <select id="calcTipo">
+            <option value="Automóvil">Automóvil</option>
+            <option value="Camioneta">Camioneta</option>
+            <option value="Motocicleta">Motocicleta</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Condición</label>
+          <div class="seg" id="calcCond">
+            <button type="button" data-cond="USADO" class="active">Usado</button>
+            <button type="button" data-cond="NUEVO">Nuevo (0 km)</button>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="calcAnio">Año del modelo</label>
+            <input type="number" id="calcAnio" min="1980" max="2027" step="1" value="2022">
+          </div>
+          <div class="field" id="kmField">
+            <label for="calcKm">Kilometraje</label>
+            <input type="number" id="calcKm" min="0" max="1000000" step="1000" value="45000">
+          </div>
+        </div>
+        <div class="field">
+          <label for="calcBase">Precio base (sin ajustes)</label>
+          <input type="number" id="calcBase" min="1000" max="500000000" step="100000" value="15000000">
+          <div class="help">Entre $1.000 y $500.000.000.</div>
+        </div>
+        <div class="field">
+          <label for="calcPago">Forma de pago</label>
+          <select id="calcPago">
+            <option value="EFECTIVO">Efectivo — sin ajustes</option>
+            <option value="TRANSFERENCIA">Transferencia — 5 % de descuento</option>
+            <option value="TARJETA_CREDITO">Tarjeta de crédito — 10 % de recargo</option>
+            <option value="FINANCIADO">Financiado — 15 % de recargo</option>
+          </select>
+        </div>
+        <div class="rates" id="calcRates"></div>
+        <div class="alert" id="calcAlert" role="alert"></div>
+      </div>
+      <div class="panel result-card reveal d1">
+        <div class="price-label">Precio de venta al público</div>
+        <div class="price-big" id="calcPrice">$ 11.231.250,00</div>
+        <div class="breakdown" id="calcBreakdown"></div>
+        <div class="total-row">
+          <div class="top">
+            <span class="price-label" style="margin:0">Total con forma de pago</span>
+            <span class="amt" id="calcTotal">$ 11.231.250,00</span>
+          </div>
+          <div class="desc" id="calcPayDesc">Efectivo · sin ajustes</div>
+        </div>
+        <div class="formula" id="calcFormula"></div>
+        <div class="callout info" style="margin-top:16px">
+          <b>Regla del programa:</b> el precio de venta se redondea a dos decimales antes de aplicar el ajuste de pago; el total también se redondea.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ARQUITECTURA ================= -->
+<section id="arquitectura">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">Diseño vs. negocio</div>
+      <h2>Cuatro capas, una sola dirección de dependencia</h2>
+      <p>
+        La consigna pide separar cómo está modelado el dominio de las reglas que se aplican.
+        Cada capa tiene una responsabilidad y una lista explícita de lo que <em>no</em> hace.
+        Hacé clic en una capa para ver su detalle.
+      </p>
+    </div>
+    <div class="arch">
+      <div>
+        <div class="layer-stack reveal" id="layerStack">
+          <div class="layer active" data-layer="consola" role="button" tabindex="0" aria-pressed="true">
+            <div class="layer-top"><span class="layer-name">consola</span><span class="layer-tag">presentación</span></div>
+            <p>Menús, formularios, tablas, mensajes y captura de excepciones.</p>
+          </div>
+          <div class="layer-arrow">↓ usa</div>
+          <div class="layer" data-layer="negocio" role="button" tabindex="0" aria-pressed="false">
+            <div class="layer-top"><span class="layer-name">negocio</span><span class="layer-tag">reglas</span></div>
+            <p>Valida, calcula reportes, controla duplicados y cambia estados.</p>
+          </div>
+          <div class="layer-arrow">↓ usa</div>
+          <div class="layer" data-layer="modelo" role="button" tabindex="0" aria-pressed="false">
+            <div class="layer-top"><span class="layer-name">modelo</span><span class="layer-tag">dominio</span></div>
+            <p>Vehículos, clientes, ventas, enums y precio polimórfico.</p>
+          </div>
+          <div class="layer-arrow">↓ se apoya en</div>
+          <div class="layer" data-layer="excepciones" role="button" tabindex="0" aria-pressed="false">
+            <div class="layer-top"><span class="layer-name">excepciones · util</span><span class="layer-tag">transversal</span></div>
+            <p>Errores de negocio con jerarquía propia y formato común es-AR.</p>
+          </div>
+        </div>
+        <div class="dep-note">La flecha nunca se invierte: el modelo no conoce la consola.</div>
+        <div class="card reveal" style="margin-top:18px">
+          <h3><span class="icon blue">↺</span> Por qué importa</h3>
+          <p>Se puede reemplazar la consola por una API o una interfaz web sin tocar el modelo ni las reglas. Y las reglas se prueban sin simular teclado: las 23 pruebas llaman a <code>Concesionaria</code> directamente.</p>
+        </div>
+      </div>
+      <div class="layer-detail reveal d1" id="layerDetail" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CLASES ================= -->
+<section id="clases">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">Modelo de dominio</div>
+      <h2>Herencia, interfaz y polimorfismo en una sola jerarquía</h2>
+      <p>
+        <code>Vehiculo</code> concentra lo común y delega lo variable. El precio es un método
+        plantilla: la base fija la fórmula y el redondeo; cada subtipo aporta su depreciación.
+        Explorá cada clase.
+      </p>
+    </div>
+    <div class="class-layout">
+      <div class="tree reveal">
+        <button class="tree-node interface" data-class="VehiculoVendible">
+          <span class="node-type">interfaz</span>«interface» VehiculoVendible
+        </button>
+        <div class="tree-connector"><span>implementa</span></div>
+        <button class="tree-node abstract active" data-class="Vehiculo">
+          <span class="node-type">clase abstracta</span>Vehiculo
+        </button>
+        <div class="tree-connector"><span>extiende</span></div>
+        <div class="tree-children">
+          <div><button class="tree-node" data-class="Automovil"><span class="node-type">concreta</span>Automovil</button></div>
+          <div><button class="tree-node" data-class="Camioneta"><span class="node-type">concreta</span>Camioneta</button></div>
+          <div><button class="tree-node" data-class="Motocicleta"><span class="node-type">concreta</span>Motocicleta</button></div>
+        </div>
+        <div style="height:20px"></div>
+        <div class="grid g2" style="gap:10px">
+          <button class="tree-node" data-class="Cliente"><span class="node-type">JavaBean</span>Cliente</button>
+          <button class="tree-node" data-class="Venta"><span class="node-type">POJO inmutable</span>Venta</button>
+        </div>
+        <div style="height:10px"></div>
+        <div class="files-mini">
+          <code>Marca</code><code>Color</code><code>Condicion</code><code>EstadoComercial</code>
+          <code>FormaDePago</code><code>TipoCarroceria</code><code>TipoMotocicleta</code>
+        </div>
+      </div>
+      <div class="class-detail reveal d1" id="classDetail" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ARCHIVOS ================= -->
+<section id="archivos">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">Mapa del código</div>
+      <h2>35 archivos organizados por responsabilidad</h2>
+      <p>Buscá por nombre o descripción y filtrá por capa. Cada fila corresponde a un archivo real del proyecto.</p>
+    </div>
+    <div class="file-tools reveal">
+      <label for="fileSearch" class="skip">Buscar archivo</label>
+      <input type="text" id="fileSearch" placeholder="Buscar por clase, paquete o responsabilidad…" autocomplete="off">
+      <div class="filters" id="fileFilters">
+        <button class="filter active" data-filter="todos" type="button">Todos</button>
+        <button class="filter" data-filter="modelo" type="button">modelo</button>
+        <button class="filter" data-filter="negocio" type="button">negocio</button>
+        <button class="filter" data-filter="consola" type="button">consola</button>
+        <button class="filter" data-filter="excepciones" type="button">excepciones</button>
+        <button class="filter" data-filter="util" type="button">util</button>
+        <button class="filter" data-filter="raiz" type="button">raíz</button>
+        <button class="filter" data-filter="test" type="button">pruebas</button>
+      </div>
+    </div>
+    <div class="file-list reveal" id="fileList"></div>
+    <div class="file-count">
+      <span id="fileCount">35 archivos</span>
+      <span>Código fuente: <code>src/main/java/ar/edu/tecnicatura/prog2/concesionaria/</code></span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REQUISITOS ================= -->
+<section id="requisitos">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">Contra la consigna</div>
+      <h2>Los once requisitos técnicos, con evidencia</h2>
+      <p>Cada punto de la cátedra está resuelto en un lugar concreto del código. Abrí cada requisito para ver dónde y cómo.</p>
+    </div>
+    <div class="req-list reveal">
+      <details class="req">
+        <summary><span class="rnum">01</span> Abstracción, modelado y tipos de datos del dominio <span class="chev">▾</span></summary>
+        <div class="req-body">
+          <p>El dominio se modela con clases que representan conceptos reales del negocio, no con listas de strings sueltos. Los campos usan tipos adecuados y los atributos opcionales se declaran con wrappers.</p>
+          <ul>
+            <li><code>Vehiculo</code> reúne marca, modelo, año, color, precio, condición, kilometraje, dominio y estado.</li>
+            <li><code>Cliente</code> y <code>Venta</code> completan el circuito comercial.</li>
+            <li>Tipos: <code>Integer</code>, <code>Double</code>, <code>Boolean</code>, enums, <code>LocalDateTime</code> y <code>Optional</code>.</li>
+          </ul>
+          <p><span class="where">modelo/Vehiculo.java</span><span class="where">modelo/Cliente.java</span><span class="where">modelo/Venta.java</span></p>
+        </div>
+      </details>
+      <details class="req">
+        <summary><span class="rnum">02</span> Organización del código: “Diseño vs. Negocio” <span class="chev">▾</span></summary>
+        <div class="req-body">
+          <p>Paquetes separados con dependencias en una sola dirección. La presentación conoce al negocio; el negocio conoce al modelo; nadie mira hacia arriba.</p>
+          <ul>
+            <li><code>modelo</code>: diseño del dominio y cálculo polimórfico.</li>
+            <li><code>negocio</code>: validaciones, catálogo, reportes.</li>
+            <li><code>consola</code>: entrada/salida y captura de excepciones.</li>
+          </ul>
+          <p><span class="where">modelo/</span><span class="where">negocio/</span><span class="where">consola/</span></p>
+        </div>
+      </details>
+      <details class="req">
+        <summary><span class="rnum">03</span> Documentación interna: comentarios, remarks y Javadoc <span class="chev">▾</span></summary>
+        <div class="req-body">
+          <p>Todas las clases públicas tienen Javadoc con propósito, decisiones de diseño y etiquetas <code>@param</code>, <code>@return</code>, <code>@throws</code> y <code>@version</code>. Los párrafos usan <code>&lt;p&gt;</code> y <code>&lt;strong&gt;</code>.</p>
+          <p><span class="where">Javadoc en las 35 clases</span><span class="where">README.md</span><span class="where">RELEASE.md</span></p>
+        </div>
+      </details>
+      <details class="req">
+        <summary><span class="rnum">04</span> Clases abstractas, herencia y polimorfismo <span class="chev">▾</span></summary>
+        <div class="req-body">
+          <p><code>Vehiculo</code> es abstracta y define métodos que cada subtipo debe implementar. <code>calcularPrecioVenta()</code> es <code>final</code> y delega en <code>calcularDepreciacion()</code>: la misma llamada produce el precio correcto para auto, camioneta o moto.</p>
+          <p><span class="where">modelo/Vehiculo.java</span><span class="where">modelo/Automovil.java</span><span class="where">modelo/Camioneta.java</span><span class="where">modelo/Motocicleta.java</span></p>
+        </div>
+      </details>
+      <details class="req">
+        <summary><span class="rnum">05</span> Patrones JavaBean y POJO <span class="chev">▾</span></summary>
+        <div class="req-body">
+          <p><strong>JavaBean:</strong> <code>Cliente</code> y <code>Vehiculo</code> tienen constructor sin argumentos, atributos privados y pares getter/setter. <strong>POJO:</strong> <code>Venta</code> es inmutable y sin herencia; <code>ReporteInventario</code> solo transporta números ya calculados.</p>
+          <p><span class="where">modelo/Cliente.java</span><span class="where">modelo/Venta.java</span><span class="where">negocio/ReporteInventario.java</span></p>
+        </div>
+      </details>
+      <details class="req">
+        <summary><span class="rnum">06</span> Interfaces y transmisión del comportamiento <span class="chev">▾</span></summary>
+        <div class="req-body">
+          <p><code>VehiculoVendible</code> define el contrato comercial. Consola y negocio trabajan contra la interfaz, no contra las subclases. Agregar un tipo nuevo no obliga a tocar los menús.</p>
+          <p><span class="where">modelo/VehiculoVendible.java</span><span class="where">modelo/Vehiculo.java</span></p>
+        </div>
+      </details>
+      <details class="req">
+        <summary><span class="rnum">07</span> Manejo de excepciones y excepciones propias <span class="chev">▾</span></summary>
+        <div class="req-body">
+          <p>Jerarquía propia que hereda de <code>Exception</code> (checked): el compilador obliga a tratarlas. Cada error lleva el contexto necesario para mostrarlo al operador, y el menú nunca se cierra por un dato inválido.</p>
+          <ul>
+            <li><code>DatosInvalidosException</code> informa el campo.</li>
+            <li><code>VehiculoDuplicadoException</code> informa la unidad que ya tenía el dominio.</li>
+            <li><code>VehiculoNoDisponibleException</code> informa el estado actual.</li>
+          </ul>
+          <p><span class="where">excepciones/</span></p>
+        </div>
+      </details>
+      <details class="req">
+        <summary><span class="rnum">08</span> Tipos enumerativos <span class="chev">▾</span></summary>
+        <div class="req-body">
+          <p>Siete enums con etiqueta legible y comportamiento propio, para que las reglas viajen con el dato en lugar de repetirse en <code>if</code> dispersos.</p>
+          <ul>
+            <li><code>Marca</code>, <code>Color</code>, <code>Condicion</code>, <code>EstadoComercial</code>.</li>
+            <li><code>TipoCarroceria</code> valida compatibilidad con auto o camioneta.</li>
+            <li><code>FormaDePago</code> calcula su propio recargo o descuento.</li>
+          </ul>
+          <p><span class="where">modelo/*.java</span></p>
+        </div>
+      </details>
+      <details class="req">
+        <summary><span class="rnum">09</span> Interacción con el usuario: menús, controles y mensajes <span class="chev">▾</span></summary>
+        <div class="req-body">
+          <p>Menú principal de 10 opciones, submenús de filtros y búsqueda, formulario guiado con reintento, confirmaciones S/N, cancelación con <code>*</code>, tablas alineadas y mensajes con color cuando hay consola interactiva.</p>
+          <p><span class="where">consola/MenuPrincipal.java</span><span class="where">consola/FormularioVehiculo.java</span><span class="where">consola/EntradaConsola.java</span></p>
+        </div>
+      </details>
+      <details class="req">
+        <summary><span class="rnum">10</span> Uso de wrappers <span class="chev">▾</span></summary>
+        <div class="req-body">
+          <p><code>EntradaConsola</code> envuelve <code>Scanner</code> y <code>PrintStream</code> detrás de una API propia. Además se usan wrappers de datos (<code>Integer</code>, <code>Double</code>, <code>Boolean</code>), parseo con <code>Integer.valueOf</code> / <code>Double.valueOf</code> y <code>Optional</code> en búsquedas y reportes.</p>
+          <p><span class="where">consola/EntradaConsola.java</span><span class="where">negocio/Concesionaria.java</span></p>
+        </div>
+      </details>
+      <details class="req">
+        <summary><span class="rnum">11</span> Colecciones y sobrescritura de métodos esenciales <span class="chev">▾</span></summary>
+        <div class="req-body">
+          <p>El catálogo vive en un <code>ArrayList</code>; los contadores de códigos en un <code>HashMap</code>; los reportes agrupan con streams. Se sobrescriben <code>equals</code>, <code>hashCode</code>, <code>toString</code> y <code>compareTo</code> con criterios justificados.</p>
+          <ul>
+            <li><code>equals</code>/<code>hashCode</code>: por código interno, porque dos unidades iguales son inventario distinto.</li>
+            <li><code>compareTo</code>: por precio de venta, luego marca y modelo.</li>
+            <li>Listas devueltas como inmutables para proteger el inventario.</li>
+          </ul>
+          <p><span class="where">negocio/Concesionaria.java</span><span class="where">negocio/GeneradorCodigos.java</span><span class="where">modelo/Vehiculo.java</span></p>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CÓDIGO ================= -->
+<section id="codigo">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">Fragmentos clave</div>
+      <h2>El código que sostiene las reglas</h2>
+      <p>Cinco extractos representativos del diseño. El código completo está en <code>src/main/java</code>.</p>
+    </div>
+    <div class="reveal">
+      <div class="tabs" role="tablist" aria-label="Fragmentos de código">
+        <button class="tab active" role="tab" aria-selected="true" data-tab="template">Precio (plantilla)</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="dep">Depreciación</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="pago">FormaDePago</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="ex">Excepción propia</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="essential">Métodos esenciales</button>
+      </div>
+      <div class="code-wrap">
+        <div class="code-head"><span class="filename" id="codeFile">modelo/Vehiculo.java</span><span class="path">Java 17 · UTF-8</span><button class="copy" data-copy="codeTemplate">Copiar</button></div>
+        <div class="code-panel active" id="panel-template" role="tabpanel">
+<pre class="code" id="codeTemplate">@Override
+public final double calcularPrecioVenta() {
+    if (precioBase == null) {
+        throw new IllegalStateException("El vehículo no tiene precio base cargado");
+    }
+    double precio;
+    if (condicion != null &amp;&amp; condicion.esNuevo()) {
+        precio = precioBase * (1 + ALICUOTA_GASTOS_ENTREGA);   // 3 %
+    } else {
+        precio = precioBase * (1 - getPorcentajeDepreciacion());
+    }
+    return redondear(precio);
+}
+
+protected abstract double calcularDepreciacion();
+
+protected abstract double getDepreciacionMaxima();</pre>
+        </div>
+        <div class="code-panel" id="panel-dep" role="tabpanel">
+<pre class="code" id="codeDep"><span class="cm">// Automovil: 6 % anual + 0,25 % por cada 10.000 km, tope 45 %</span>
+private static final double TASA_ANUAL = 0.060;
+private static final double TASA_POR_10_MIL_KM = 0.0025;
+private static final double TOPE_DEPRECIACION = 0.45;
+
+@Override
+protected double calcularDepreciacion() {
+    return TASA_ANUAL * antiguedad()
+         + TASA_POR_10_MIL_KM * (kilometrosRecorridos() / 10_000.0);
+}
+
+@Override
+protected double getDepreciacionMaxima() {
+    return TOPE_DEPRECIACION;
+}
+
+<span class="cm">// En la base: antigüedad mínima 1 año y tope siempre aplicado</span>
+protected int antiguedad() {
+    int anioModelo = anio == null ? ANIO_REFERENCIA : anio;
+    return Math.max(1, ANIO_REFERENCIA - anioModelo);
+}</pre>
+        </div>
+        <div class="code-panel" id="panel-pago" role="tabpanel">
+<pre class="code" id="codePago">public enum FormaDePago {
+
+    EFECTIVO("Efectivo", 0.00, 0.00),
+    TRANSFERENCIA("Transferencia bancaria", 0.00, 0.05),
+    TARJETA_CREDITO("Tarjeta de crédito", 0.10, 0.00),
+    FINANCIADO("Plan de financiación", 0.15, 0.00);
+
+    private final String etiqueta;
+    private final double recargo;
+    private final double descuento;
+
+    public double calcularTotal(double precioVenta) {
+        double total = precioVenta * (1 + recargo) * (1 - descuento);
+        return Math.round(total * 100.0) / 100.0;
+    }
+
+    public String describirAjuste() {
+        if (descuento &gt; 0) {
+            return String.format("%.0f %% de descuento", descuento * 100);
+        }
+        if (recargo &gt; 0) {
+            return String.format("%.0f %% de recargo", recargo * 100);
+        }
+        return "sin ajustes";
+    }
+}</pre>
+        </div>
+        <div class="code-panel" id="panel-ex" role="tabpanel">
+<pre class="code" id="codeEx">public class DatosInvalidosException extends ConcesionariaException {
+
+    private final String campo;
+
+    public DatosInvalidosException(String campo, String detalle) {
+        super("Dato inválido en '" + campo + "': " + detalle);
+        this.campo = campo;
+    }
+
+    public String getCampo() {
+        return campo;
+    }
+}
+
+<span class="cm">// En el menú: un error de negocio nunca cierra la aplicación</span>
+try {
+    int opcion = entrada.leerEntero("Opción", 0, 9);
+    switch (opcion) {
+        case 1 -&gt; registrarVehiculo();
+        case 2 -&gt; listarCatalogo();
+        <span class="cm">// ...</span>
+    }
+} catch (ConcesionariaException excepcion) {
+    entrada.error(excepcion.getMessage());
+}</pre>
+        </div>
+        <div class="code-panel" id="panel-essential" role="tabpanel">
+<pre class="code" id="codeEssential">@Override
+public boolean equals(Object objeto) {
+    if (this == objeto) return true;
+    if (!(objeto instanceof Vehiculo otro)) return false;
+    return codigo != null &amp;&amp; codigo.equals(otro.codigo);
+}
+
+@Override
+public int hashCode() {
+    return codigo == null ? System.identityHashCode(this) : Objects.hash(codigo);
+}
+
+@Override
+public int compareTo(Vehiculo otro) {
+    int comparacion = Double.compare(
+            this.calcularPrecioVenta(), otro.calcularPrecioVenta());
+    if (comparacion != 0) return comparacion;
+    comparacion = this.marca.name().compareTo(otro.marca.name());
+    if (comparacion != 0) return comparacion;
+    return this.modelo.compareToIgnoreCase(otro.modelo);
+}
+
+<span class="cm">// El catálogo se entrega inmutable: la consola no puede alterarlo</span>
+public List&lt;Vehiculo&gt; listar() {
+    List&lt;Vehiculo&gt; copia = new ArrayList&lt;&gt;(catalogo);
+    copia.sort(Comparator.comparing(Vehiculo::getCodigo));
+    return Collections.unmodifiableList(copia);
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EJECUTAR ================= -->
+<section id="ejecutar">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">Puesta en marcha</div>
+      <h2>Cómo ejecutar el programa</h2>
+      <p>No hace falta Maven ni Gradle. Alcanza con un JDK 17 o superior (probado con Temurin 25).</p>
+    </div>
+    <div class="run-grid">
+      <div class="panel reveal">
+        <h3>Windows · PowerShell</h3>
+        <p class="sub">Desde la carpeta del proyecto.</p>
+        <div class="step">
+          <div class="sn">1</div>
+          <div>
+            <h4>Compilar y generar el JAR</h4>
+            <p>Compila las 35 clases y deja el ejecutable en <code>dist\concesionaria.jar</code>.</p>
+            <div class="cmd"><code>.\compilar.ps1</code><button class="copy" data-copy="cmd1">Copiar</button></div>
+            <span id="cmd1" hidden>.\compilar.ps1</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="sn">2</div>
+          <div>
+            <h4>Ejecutar</h4>
+            <p>Arranca con los 12 vehículos de ejemplo. Con <code>--sin-demo</code> inicia vacío y con <code>--sin-color</code> / <code>--color</code> se controla el color de la terminal.</p>
+            <div class="cmd"><code>.\ejecutar.ps1</code><button class="copy" data-copy="cmd2">Copiar</button></div>
+            <span id="cmd2" hidden>.\ejecutar.ps1</span>
+            <div class="cmd"><code>.\ejecutar.ps1 --sin-demo</code><button class="copy" data-copy="cmd3">Copiar</button></div>
+            <span id="cmd3" hidden>.\ejecutar.ps1 --sin-demo</span>
+            <div class="cmd"><code>.\ejecutar.ps1 --sin-color</code><button class="copy" data-copy="cmd8">Copiar</button></div>
+            <span id="cmd8" hidden>.\ejecutar.ps1 --sin-color</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="sn">3</div>
+          <div>
+            <h4>Correr las pruebas</h4>
+            <p>23 pruebas funcionales, sin dependencias externas.</p>
+            <div class="cmd"><code>.\probar.ps1</code><button class="copy" data-copy="cmd4">Copiar</button></div>
+            <span id="cmd4" hidden>.\probar.ps1</span>
+          </div>
+        </div>
+        <div class="callout">
+          <b>Si PowerShell bloquea los scripts</b>, ejecutá una vez en la misma sesión:
+          <div class="cmd"><code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</code><button class="copy" data-copy="cmd5">Copiar</button></div>
+          <span id="cmd5" hidden>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</span>
+        </div>
+        <div class="callout info">
+          También podés hacer doble clic en <code>ejecutar.bat</code>: configura UTF-8 y llama al script.
+        </div>
+      </div>
+      <div class="panel reveal d1">
+        <h3>Salida esperada</h3>
+        <p class="sub">Menú, operación y verificación de pruebas.</p>
+        <div class="expected">================================================================
+  CONCESIONARIA MULTIMARCAS DEL SUR
+  Sistema de catálogo y ventas · v1.0.0
+================================================================
+  Unidades: 12   Ventas: 2    Disponibles: 9
+
+  1) Registrar vehículo            6) Registrar venta
+  2) Listar catálogo               7) Eliminar vehículo
+  3) Buscar vehículo               8) Reportes y ventas
+  4) Actualizar precio             9) Cargar datos de ejemplo
+  5) Reservar o liberar reserva    0) Salir
+
+================================================================
+Opción (0 a 9): <span class="g">8</span>
+
+<span class="g">Pruebas ejecutadas: 23 · fallidas: 0</span>
+<span class="g">RESULTADO: TODO OK</span></div>
+        <h3 style="margin-top:22px">Manual · cualquier sistema</h3>
+        <p class="sub">Si preferís compilar sin scripts.</p>
+        <div class="cmd"><code>javac -encoding UTF-8 -d out/classes $(find src/main/java -name "*.java")</code><button class="copy" data-copy="cmd6">Copiar</button></div>
+        <span id="cmd6" hidden>javac -encoding UTF-8 -d out/classes $(find src/main/java -name "*.java")</span>
+        <div class="cmd" style="margin-top:8px"><code>java -cp out/classes ar.edu.tecnicatura.prog2.concesionaria.Aplicacion</code><button class="copy" data-copy="cmd7">Copiar</button></div>
+        <span id="cmd7" hidden>java -cp out/classes ar.edu.tecnicatura.prog2.concesionaria.Aplicacion</span>
+        <p class="small" style="margin-top:10px">En PowerShell el classpath usa <code>;</code> en Windows y <code>:</code> en Linux/macOS.</p>
+        <h3 style="margin-top:22px">Documentación incluida</h3>
+        <ul style="font-size:13.5px;color:var(--muted)">
+          <li><code>README.md</code> — funcionalidades, arquitectura, reglas y requisitos.</li>
+          <li><code>RELEASE.md</code> — alcance de la versión 1.0.0, evidencias y limitaciones.</li>
+          <li><code>docs/index.html</code> — esta página, sin dependencias ni internet.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand">
+          <span class="brand-mark" aria-hidden="true">CM</span>
+          <span>Concesionaria Multimarcas<small style="display:block;font-size:11px;font-weight:500;color:var(--muted-2);text-transform:uppercase;letter-spacing:.06em">Sistema de catálogo y ventas</small></span>
+        </div>
+        <p class="foot-meta" style="margin-top:12px">
+          Trabajo Final Integrador · Programación II<br>
+          Tecnicatura Universitaria en Programación · 2026<br>
+          Versión 1.0.0 · Java 17+ · sin dependencias externas
+        </p>
+      </div>
+      <div class="foot-links">
+        <a href="#simulador">Simulador</a>
+        <a href="#precio">Precios</a>
+        <a href="#arquitectura">Arquitectura</a>
+        <a href="#requisitos">Requisitos</a>
+        <a href="#ejecutar">Ejecutar</a>
+        <a href="#inicio">Volver arriba ↑</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>Página autocontenida · sin frameworks ni CDN</span>
+      <span>Los datos del simulador viven solo en tu navegador</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* =====================================================================
+   SIMULADOR DE CONSOLA
+   Reproduce el menú y las reglas del programa Java real.
+   ===================================================================== */
+(function(){
+  "use strict";
+
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const out = $("#simOut");
+  const input = $("#simInput");
+  const form = $("#simForm");
+  const chips = $("#simChips");
+
+  const MARCAS = ["Toyota","Volkswagen","Ford","Chevrolet","Renault","Peugeot","Fiat","Nissan","Jeep","Honda","Yamaha","Bajaj"];
+  const COLORES = ["Negro","Blanco","Gris plata","Gris oscuro","Rojo","Azul","Verde","Amarillo","Naranja","Marrón","Beige","Bordó"];
+  const CARROCERIAS_AUTO = ["Sedán","Hatchback","SUV","Coupé","Convertible","Familiar"];
+  const CARROCERIAS_CAM = ["Pick-up","Furgón","SUV"];
+  const TIPOS_MOTO = ["Calle / urbana","Deportiva","Scooter","Enduro / cross","Trail / aventura","Custom / cruiser","Trabajo / reparto"];
+  const PAGOS = [
+    {id:"EFECTIVO", label:"Efectivo", ajuste:"sin ajustes", recargo:0, descuento:0},
+    {id:"TRANSFERENCIA", label:"Transferencia bancaria", ajuste:"5 % de descuento", recargo:0, descuento:0.05},
+    {id:"TARJETA_CREDITO", label:"Tarjeta de crédito", ajuste:"10 % de recargo", recargo:0.10, descuento:0},
+    {id:"FINANCIADO", label:"Plan de financiación", ajuste:"15 % de recargo", recargo:0.15, descuento:0}
+  ];
+  const TASAS = {
+    "Automóvil":[0.060,0.0025,0.45],
+    "Camioneta":[0.045,0.0015,0.35],
+    "Motocicleta":[0.090,0.0040,0.55]
+  };
+  const PREFIJOS = {"Automóvil":"AUT","Camioneta":"CAM","Motocicleta":"MOT"};
+  const ANIO_REF = 2026;
+  const SEP = "=".repeat(64);
+  const MONEDA = new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",minimumFractionDigits:2,maximumFractionDigits:2});
+  const ENTERO = new Intl.NumberFormat("es-AR",{maximumFractionDigits:0});
+
+  const money = n => MONEDA.format(n).replace(/\u00a0/g," ");
+  const entero = n => ENTERO.format(n);
+  const r2 = n => Math.round(n*100)/100;
+
+  function depreciacion(v){
+    const t = TASAS[v.tipo];
+    const anios = Math.max(1, ANIO_REF - v.anio);
+    return Math.min(t[2], Math.max(0, t[0]*anios + t[1]*(v.km/10000)));
+  }
+  function precioVenta(v){
+    if(v.condicion === "NUEVO") return r2(v.precioBase*1.03);
+    return r2(v.precioBase*(1-depreciacion(v)));
+  }
+  function detalle(v){
+    if(v.tipo === "Automóvil") return v.carroceria + " · " + v.puertas + " puertas";
+    if(v.tipo === "Camioneta") return v.carroceria + " · " + entero(v.carga) + " kg de carga · " + (v.dobleCabina ? "doble cabina" : "cabina simple");
+    return v.tipoMoto + " · " + entero(v.cc) + " cc";
+  }
+  const descripcionCorta = v => v.marca + " " + v.modelo + " " + v.anio;
+  const estadoEtiqueta = {DISPONIBLE:"Disponible",RESERVADO:"Reservado",VENDIDO:"Vendido"};
+  const totalPago = (precio, pago) => r2(precio*(1+pago.recargo)*(1-pago.descuento));
+
+  function vehiculo(d){
+    const v = {
+      tipo:d.tipo, marca:d.marca, modelo:d.modelo, anio:Number(d.anio), color:d.color,
+      precioBase:Number(d.precioBase), condicion:d.condicion,
+      km: d.condicion === "NUEVO" ? 0 : Number(d.km),
+      dominio:d.dominio || null, estado:"DISPONIBLE",
+      carroceria:null, puertas:null, carga:null, dobleCabina:null, tipoMoto:null, cc:null, codigo:null
+    };
+    if(v.tipo === "Automóvil"){ v.carroceria = d.carroceria; v.puertas = Number(d.puertas); }
+    if(v.tipo === "Camioneta"){ v.carroceria = d.carroceria; v.carga = Number(d.carga); v.dobleCabina = Boolean(d.dobleCabina); }
+    if(v.tipo === "Motocicleta"){ v.tipoMoto = d.tipoMoto; v.cc = Number(d.cc); }
+    return v;
+  }
+
+  /* ---------------- estado ---------------- */
+  let sim = { catalogo:[], ventas:[], contadorVentas:0, contadores:{}, flujo:null, prompt:"", terminado:false };
+
+  function generarCodigo(prefijo){
+    sim.contadores[prefijo] = (sim.contadores[prefijo] || 0) + 1;
+    return prefijo + "-" + String(sim.contadores[prefijo]).padStart(4,"0");
+  }
+  function registrar(v){
+    v.codigo = generarCodigo(PREFIJOS[v.tipo]);
+    sim.catalogo.push(v);
+    return v;
+  }
+  function buscarCodigo(codigo){
+    const c = String(codigo || "").trim();
+    return sim.catalogo.find(v => v.codigo && v.codigo.toLowerCase() === c.toLowerCase()) || null;
+  }
+  function normalizarDominio(texto){
+    return String(texto || "").trim().toUpperCase().replace(/[\s.\-]/g,"");
+  }
+  const DOMINIOS = [/^[A-Z]{2}[0-9]{3}[A-Z]{2}$/, /^[A-Z]{3}[0-9]{3}$/, /^[A-Z][0-9]{3}[A-Z]{3}$/];
+  const dominioValido = texto => DOMINIOS.some(rx => rx.test(normalizarDominio(texto)));
+
+  function cargarDemo(){
+    sim.catalogo = []; sim.ventas = []; sim.contadorVentas = 0; sim.contadores = {};
+    const demo = [
+      {tipo:"Automóvil",marca:"Toyota",modelo:"Corolla",anio:2022,color:"Gris plata",precioBase:15000000,condicion:"USADO",km:45000,dominio:"AB123CD",carroceria:"Sedán",puertas:4},
+      {tipo:"Automóvil",marca:"Volkswagen",modelo:"Gol Trend",anio:2021,color:"Blanco",precioBase:9800000,condicion:"USADO",km:78000,dominio:"AC456EF",carroceria:"Hatchback",puertas:5},
+      {tipo:"Camioneta",marca:"Ford",modelo:"Ranger",anio:2023,color:"Negro",precioBase:32000000,condicion:"USADO",km:32000,dominio:"AD789GH",carroceria:"Pick-up",carga:1000,dobleCabina:true},
+      {tipo:"Automóvil",marca:"Fiat",modelo:"Cronos",anio:2026,color:"Rojo",precioBase:18500000,condicion:"NUEVO",km:0,dominio:null,carroceria:"Sedán",puertas:4},
+      {tipo:"Automóvil",marca:"Jeep",modelo:"Renegade",anio:2026,color:"Azul",precioBase:28900000,condicion:"NUEVO",km:0,dominio:null,carroceria:"SUV",puertas:5},
+      {tipo:"Motocicleta",marca:"Honda",modelo:"CB 500F",anio:2024,color:"Rojo",precioBase:8400000,condicion:"USADO",km:12000,dominio:"A123BCD",tipoMoto:"Calle / urbana",cc:471},
+      {tipo:"Motocicleta",marca:"Yamaha",modelo:"FZ 25",anio:2026,color:"Negro",precioBase:5900000,condicion:"NUEVO",km:0,dominio:null,tipoMoto:"Calle / urbana",cc:249},
+      {tipo:"Camioneta",marca:"Chevrolet",modelo:"S10",anio:2020,color:"Blanco",precioBase:26500000,condicion:"USADO",km:95000,dominio:"AE321ZZ",carroceria:"Pick-up",carga:1200,dobleCabina:true},
+      {tipo:"Automóvil",marca:"Renault",modelo:"Sandero",anio:2024,color:"Beige",precioBase:13200000,condicion:"USADO",km:20000,dominio:"AF654GH",carroceria:"Hatchback",puertas:5},
+      {tipo:"Motocicleta",marca:"Bajaj",modelo:"Rouser NS 200",anio:2025,color:"Naranja",precioBase:4300000,condicion:"USADO",km:8000,dominio:"AG987HI",tipoMoto:"Deportiva",cc:199},
+      {tipo:"Automóvil",marca:"Peugeot",modelo:"208",anio:2026,color:"Gris oscuro",precioBase:21400000,condicion:"NUEVO",km:0,dominio:null,carroceria:"Hatchback",puertas:5},
+      {tipo:"Camioneta",marca:"Nissan",modelo:"Frontier",anio:2019,color:"Gris oscuro",precioBase:22000000,condicion:"USADO",km:130000,dominio:"AH111AA",carroceria:"Pick-up",carga:1100,dobleCabina:false}
+    ];
+    demo.forEach(d => registrar(vehiculo(d)));
+    const ranger = buscarCodigo("CAM-0001"); if(ranger) ranger.estado = "RESERVADO";
+    venderDemo("AUT-0002","María López","30111222",PAGOS[0],"11 4455-6677","");
+    venderDemo("MOT-0002","Juan Pérez","28999888",PAGOS[3],"","juan.perez@correo.com");
+  }
+  function venderDemo(codigo,nombre,documento,pago,telefono,email){
+    const v = buscarCodigo(codigo);
+    if(!v) return;
+    sim.contadorVentas++;
+    sim.ventas.push({
+      numero:sim.contadorVentas, codigo:v.codigo,
+      descripcion:descripcionCorta(v) + " · " + detalle(v),
+      comprador:{nombre:nombre, documento:documento, telefono:telefono, email:email},
+      pago:pago, precio:precioVenta(v), total:totalPago(precioVenta(v),pago), fecha:new Date()
+    });
+    v.estado = "VENDIDO";
+  }
+
+  /* ---------------- salida ---------------- */
+  function escribir(texto, clase){
+    const div = document.createElement("div");
+    div.className = "line" + (clase ? " " + clase : "");
+    div.textContent = texto;
+    out.appendChild(div);
+    out.scrollTop = out.scrollHeight;
+  }
+  function separador(){ escribir(SEP, "sep"); }
+  function titulo(texto){ escribir("=== " + texto.toUpperCase() + " ===", "titulo"); }
+  function opciones(encabezado, lista){
+    blanco();
+    escribir(encabezado, "info");
+    lista.forEach(o => escribir("    " + o));
+  }
+  function info(texto){ escribir(texto, "info"); }
+  function ok(texto){ escribir("OK: " + texto, "ok"); }
+  function aviso(texto){ escribir("Aviso: " + texto, "warn"); }
+  function error(texto){ escribir("Error: " + texto, "err"); }
+  function blanco(){ const d=document.createElement("div"); d.className="blank"; out.appendChild(d); }
+  function bloque(texto, clase){
+    const pre = document.createElement("pre");
+    pre.className = clase || "ficha";
+    pre.textContent = texto;
+    out.appendChild(pre);
+    out.scrollTop = out.scrollHeight;
+  }
+  function tabla(columnas, filas){
+    const t = document.createElement("table");
+    const thead = document.createElement("thead");
+    const trh = document.createElement("tr");
+    columnas.forEach(c => { const th=document.createElement("th"); th.textContent=c; trh.appendChild(th); });
+    thead.appendChild(trh); t.appendChild(thead);
+    const tb = document.createElement("tbody");
+    filas.forEach(fila => {
+      const tr = document.createElement("tr");
+      fila.forEach(celda => {
+        const td = document.createElement("td");
+        if(celda && typeof celda === "object"){
+          if(celda.estado){
+            const sp=document.createElement("span");
+            sp.className="vtag "+celda.estado.toLowerCase();
+            sp.textContent=estadoEtiqueta[celda.estado];
+            td.appendChild(sp);
+          } else {
+            td.textContent = celda.texto;
+            if(celda.num) td.className="num";
+          }
+        } else {
+          td.textContent = celda == null ? "" : String(celda);
+        }
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    out.appendChild(t);
+    out.scrollTop = out.scrollHeight;
+  }
+
+  function ficha(v){
+    const lineas = [];
+    lineas.push("Código interno : " + (v.codigo || "-"));
+    lineas.push("Tipo           : " + v.tipo + " · " + detalle(v));
+    lineas.push("Marca / Modelo : " + v.marca + " " + v.modelo);
+    lineas.push("Año / Color    : " + v.anio + " · " + v.color);
+    lineas.push("Condición      : " + (v.condicion === "NUEVO" ? "Nuevo (0 km)" : "Usado"));
+    lineas.push("Kilometraje    : " + entero(v.km) + " km");
+    lineas.push("Dominio        : " + (v.dominio || "Sin dominio"));
+    lineas.push("Estado         : " + estadoEtiqueta[v.estado]);
+    lineas.push("Precio base    : " + money(v.precioBase));
+    lineas.push("Precio de venta: " + money(precioVenta(v)));
+    if(v.condicion === "NUEVO"){
+      lineas.push("Gastos de entrega: 3,00 %");
+    } else {
+      lineas.push("Depreciación   : " + (depreciacion(v)*100).toFixed(2).replace(".",",") + " % ("
+        + Math.max(1, ANIO_REF - v.anio) + " año/s, " + entero(v.km) + " km)");
+    }
+    bloque(lineas.join("\n"), "ficha");
+  }
+
+  function imprimirListado(lista){
+    if(!lista.length){ aviso("No hay vehículos que coincidan con el criterio."); return; }
+    separador();
+    const filas = lista.map(v => [
+      v.codigo, v.marca, v.modelo, v.anio, v.tipo, detalle(v),
+      v.condicion === "NUEVO" ? "0 KM" : "USADO",
+      {texto:entero(v.km), num:true},
+      {texto:money(precioVenta(v)), num:true},
+      {estado:v.estado}
+    ]);
+    tabla(["CÓDIGO","MARCA","MODELO","AÑO","TIPO","DETALLE","COND.","KM","PRECIO","ESTADO"], filas);
+    separador();
+    info("Total de unidades listadas: " + lista.length);
+  }
+
+  function ordenarPorCodigo(lista){
+    return lista.slice().sort((a,b) => (a.codigo||"").localeCompare(b.codigo||""));
+  }
+  function filtrarTexto(texto){
+    const t = String(texto).toLowerCase();
+    return sim.catalogo.filter(v =>
+      v.marca.toLowerCase().includes(t) || v.modelo.toLowerCase().includes(t) ||
+      (v.codigo||"").toLowerCase().includes(t) || (v.dominio||"").toLowerCase().includes(t));
+  }
+
+  /* ---------------- menú ---------------- */
+  function mostrarMenu(){
+    sim.flujo = null;
+    sim.terminado = false;
+    blanco();
+    separador();
+    escribir("  CONCESIONARIA MULTIMARCAS DEL SUR");
+    escribir("  Sistema de catálogo y ventas · v1.0.0");
+    separador();
+    const disp = sim.catalogo.filter(v=>v.estado==="DISPONIBLE").length;
+    escribir("  Unidades: " + String(sim.catalogo.length).padEnd(4) + " Ventas: " + String(sim.ventas.length).padEnd(4) + " Disponibles: " + disp);
+    const filasMenu = [
+      ["1) Registrar vehículo","6) Registrar venta"],
+      ["2) Listar catálogo","7) Eliminar vehículo"],
+      ["3) Buscar vehículo","8) Reportes y ventas"],
+      ["4) Actualizar precio","9) Cargar datos de ejemplo"],
+      ["5) Reservar o liberar reserva","0) Salir"]
+    ];
+    const anchoMenu = Math.max.apply(null, filasMenu.map(f => f[0].length)) + 4;
+    blanco();
+    filasMenu.forEach(f => escribir("  " + f[0].padEnd(anchoMenu) + f[1]));
+    blanco();
+    separador();
+    info("Escriba '*' en cualquier paso para cancelar la operación en curso.");
+    sim.prompt = "Opción (0 a 9)";
+    input.placeholder = "Número de opción (0 a 9)";
+    input.disabled = false;
+    input.focus();
+    pintarChips([
+      {t:"1 · Alta",v:"1"},{t:"2 · Listar",v:"2"},{t:"3 · Buscar",v:"3"},{t:"4 · Precio",v:"4"},
+      {t:"5 · Reserva",v:"5"},{t:"6 · Venta",v:"6"},{t:"7 · Eliminar",v:"7"},
+      {t:"8 · Reportes",v:"8"},{t:"9 · Demo",v:"9"},{t:"0 · Salir",v:"0"}
+    ]);
+  }
+
+  function pintarChips(items){
+    chips.innerHTML = "";
+    if(!items || !items.length){ chips.style.display = "none"; return; }
+    chips.style.display = "flex";
+    items.forEach(item => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = item.t;
+      b.addEventListener("click", () => { enviar(item.v); input.focus(); });
+      chips.appendChild(b);
+    });
+  }
+
+  function volverAlMenu(){
+    if(sim.terminado) return;
+    actualizarStats();
+    mostrarMenu();
+  }
+
+  /* ---------------- motor de flujos ---------------- */
+  function iniciarFlujo(nombre, pasos, fin){
+    sim.flujo = {nombre:nombre, pasos:pasos, i:0, datos:{}, fin:fin};
+    avanzarPaso();
+  }
+
+  function avanzarPaso(){
+    const f = sim.flujo;
+    while(f && f.i < f.pasos.length){
+      const p = f.pasos[f.i];
+      if(p.saltar){
+        const r = p.saltar(f.datos);
+        if(r !== false){
+          if(typeof r === "string" && r) info(r);
+          f.i++;
+          continue;
+        }
+      }
+      if(p.tipo === "info"){
+        info(typeof p.texto === "function" ? p.texto(f.datos) : p.texto);
+        f.i++;
+        continue;
+      }
+      mostrarPaso(p);
+      return;
+    }
+    if(f){
+      sim.flujo = null;
+      f.fin(f.datos);
+    }
+  }
+
+  function mostrarPaso(p){
+    const d = sim.flujo.datos;
+    let etiqueta = typeof p.etiqueta === "function" ? p.etiqueta(d) : p.etiqueta;
+    let items = [];
+    let prompt = etiqueta;
+    if(p.tipo === "opcion"){
+      blanco();
+      escribir(etiqueta);
+      p.opciones.forEach((o,i) => escribir("  " + String(i+1).padStart(2," ") + ") " + o));
+      prompt = "Opción (1 a " + p.opciones.length + ")";
+      items = p.opciones.map((o,i) => ({t:(i+1)+" · "+o, v:String(i+1)}));
+    } else if(p.tipo === "sino"){
+      prompt = etiqueta + " (S/N)";
+      items = [{t:"S · Sí",v:"s"},{t:"N · No",v:"n"}];
+    } else if(p.tipo === "entero"){
+      prompt = etiqueta + " (" + p.min + " a " + p.max + ")";
+    } else if(p.tipo === "decimal"){
+      prompt = etiqueta;
+    }
+    sim.prompt = prompt;
+    input.placeholder = prompt;
+    input.disabled = false;
+    pintarChips(items);
+    input.focus();
+  }
+
+  function normalizarImporte(texto){
+    const limpio = String(texto).replace(/\s/g,"").replace(/\$/g,"");
+    const coma = limpio.indexOf(",") >= 0;
+    const punto = limpio.indexOf(".") >= 0;
+    if(coma && punto) return limpio.replace(/\./g,"").replace(",",".");
+    if(coma) return limpio.replace(",",".");
+    if(punto && /^\d{1,3}(\.\d{3})+$/.test(limpio)) return limpio.replace(/\./g,"");
+    return limpio;
+  }
+
+  function validarPaso(p, texto, d){
+    const t = texto.trim();
+    switch(p.tipo){
+      case "texto": {
+        const opcional = typeof p.opcional === "function" ? p.opcional(d) : p.opcional;
+        if(!t){
+          if(opcional) return {valor:""};
+          return {error:"Este dato es obligatorio."};
+        }
+        if(p.regla && !p.regla(t)) return {error:p.mensaje};
+        if(p.validar){
+          const e = p.validar(t);
+          if(e) return {error:e};
+        }
+        return {valor:t};
+      }
+      case "entero": {
+        if(!/^-?\d+$/.test(t)) return {error:"'" + t + "' no es un número entero válido."};
+        const n = parseInt(t,10);
+        if(n < p.min || n > p.max) return {error:"Debe ingresar un número entre " + p.min + " y " + p.max + "."};
+        return {valor:n};
+      }
+      case "decimal": {
+        const limpio = normalizarImporte(t);
+        const n = Number(limpio);
+        if(!limpio || !isFinite(n))
+          return {error:"'" + t + "' no es un importe válido. Ejemplo: 15000000 o 15.000.000,50"};
+        if(n < p.min || n > p.max)
+          return {error:"Debe ingresar un importe entre " + money(p.min) + " y " + money(p.max) + "."};
+        return {valor:n};
+      }
+      case "sino": {
+        const v = t.toLowerCase();
+        if(v === "s" || v === "si" || v === "sí") return {valor:true};
+        if(v === "n" || v === "no") return {valor:false};
+        return {error:"Responda S para sí o N para no."};
+      }
+      case "opcion": {
+        if(!/^\d+$/.test(t)) return {error:"'" + t + "' no es un número entero válido."};
+        const n = parseInt(t,10);
+        if(n < 1 || n > p.opciones.length)
+          return {error:"Debe ingresar un número entre 1 y " + p.opciones.length + "."};
+        const valor = p.valores ? p.valores[n-1] : p.opciones[n-1];
+        return {valor:valor, indice:n, etiqueta:p.opciones[n-1]};
+      }
+    }
+    return {valor:t};
+  }
+
+  function enviar(raw){
+    if(sim.terminado) return;
+    const val = String(raw == null ? "" : raw).trim();
+    const f = sim.flujo;
+    const p = f ? f.pasos[f.i] : null;
+    escribir((sim.prompt || "›") + ": " + val, "echo");
+    if(val === "*"){
+      sim.flujo = null;
+      aviso("el operador canceló la operación");
+      volverAlMenu();
+      return;
+    }
+    if(!f){ procesarMenu(val); return; }
+    const r = validarPaso(p, val, f.datos);
+    if(r.error){
+      aviso(r.error);
+      mostrarPaso(p);
+      return;
+    }
+    f.datos[p.clave] = r.valor;
+    f.i++;
+    avanzarPaso();
+  }
+
+  function procesarMenu(val){
+    if(!/^-?\d+$/.test(val)){
+      aviso("'" + val + "' no es un número entero válido.");
+      return;
+    }
+    const n = parseInt(val,10);
+    if(n < 0 || n > 9){
+      aviso("Debe ingresar un número entre 0 y 9.");
+      return;
+    }
+    switch(n){
+      case 0: salir(); break;
+      case 1: iniciarAlta(); break;
+      case 2: iniciarListar(); break;
+      case 3: iniciarBuscar(); break;
+      case 4: iniciarPrecio(); break;
+      case 5: iniciarReserva(); break;
+      case 6: iniciarVenta(); break;
+      case 7: iniciarEliminar(); break;
+      case 8: mostrarReportes(); break;
+      case 9: recargarDemo(); break;
+    }
+  }
+
+  function salir(){
+    blanco();
+    ok("Gracias por operar con Concesionaria Multimarcas del Sur.");
+    sim.terminado = true;
+    sim.flujo = null;
+    input.disabled = true;
+    input.placeholder = "Simulación finalizada";
+    chips.innerHTML = "";
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = "↻ Reiniciar simulación";
+    b.addEventListener("click", reiniciarSimulador);
+    chips.appendChild(b);
+  }
+
+  /* ---------------- 1. alta ---------------- */
+  function iniciarAlta(){
+    titulo("Alta de vehículo");
+    info("Escriba '*' en cualquier paso para cancelar.");
+    const pasos = [
+      {clave:"tipo", tipo:"opcion", etiqueta:"Tipo de vehículo", opciones:["Automóvil","Camioneta","Motocicleta"]},
+      {clave:"marca", tipo:"opcion", etiqueta:"Marca", opciones:MARCAS},
+      {clave:"modelo", tipo:"texto", etiqueta:"Modelo", regla:t=>t.length>=2&&t.length<=40, mensaje:"El modelo debe tener entre 2 y 40 caracteres."},
+      {clave:"anio", tipo:"entero", etiqueta:"Año", min:1980, max:2027},
+      {clave:"color", tipo:"opcion", etiqueta:"Color", opciones:COLORES},
+      {clave:"condicion", tipo:"opcion", etiqueta:"Condición", opciones:["Nuevo (0 km)","Usado"], valores:["NUEVO","USADO"]},
+      {clave:"km", tipo:"entero", etiqueta:"Kilometraje", min:1, max:1000000,
+        saltar:d => d.condicion === "NUEVO" ? "Vehículo 0 km: se registra con 0 kilómetros." : false},
+      {clave:"dominio", tipo:"texto",
+        etiqueta:d => d.condicion === "NUEVO"
+          ? "Dominio (opcional para 0 km, AA123BB o AAA123) [ENTER = sin dominio]"
+          : "Dominio (obligatorio, AA123BB, AAA123 o A123BCD)",
+        opcional:d => d.condicion === "NUEVO",
+        validar:t => dominioValido(t) ? null : "Formato inválido. Ejemplos válidos: AB123CD, ABC123 o A123BCD."},
+      {clave:"precioBase", tipo:"decimal", etiqueta:"Precio base (sin ajustes, en pesos)", min:1000, max:500000000},
+      {clave:"carroceria", tipo:"opcion", etiqueta:"Carrocería", opciones:CARROCERIAS_AUTO,
+        saltar:d => d.tipo !== "Automóvil"},
+      {clave:"puertas", tipo:"entero", etiqueta:"Cantidad de puertas", min:2, max:5,
+        saltar:d => d.tipo !== "Automóvil"},
+      {clave:"carroceria", tipo:"opcion", etiqueta:"Carrocería", opciones:CARROCERIAS_CAM,
+        saltar:d => d.tipo !== "Camioneta"},
+      {clave:"carga", tipo:"decimal", etiqueta:"Capacidad de carga en kg", min:500, max:20000,
+        saltar:d => d.tipo !== "Camioneta"},
+      {clave:"dobleCabina", tipo:"sino", etiqueta:"¿Tiene doble cabina?",
+        saltar:d => d.tipo !== "Camioneta"},
+      {clave:"tipoMoto", tipo:"opcion", etiqueta:"Tipo de motocicleta", opciones:TIPOS_MOTO,
+        saltar:d => d.tipo !== "Motocicleta"},
+      {clave:"cc", tipo:"entero", etiqueta:"Cilindrada en cc", min:50, max:2000,
+        saltar:d => d.tipo !== "Motocicleta"},
+      {clave:"_preview", tipo:"info", texto:d => {
+        const v = vehiculo(d);
+        return "Va a registrar: " + descripcionCorta(v) + " · " + detalle(v) + " · " + money(precioVenta(v));
+      }},
+      {clave:"confirmar", tipo:"sino", etiqueta:"¿Confirmar el alta?"}
+    ];
+
+    iniciarFlujo("alta", pasos, d => {
+      if(!d.confirmar){ aviso("Alta cancelada."); volverAlMenu(); return; }
+      const v = vehiculo(d);
+      if(v.condicion === "USADO" && v.anio > ANIO_REF){
+        error("Dato inválido en 'Año': un vehículo usado no puede ser de un año posterior a " + ANIO_REF);
+        volverAlMenu(); return;
+      }
+      const dom = v.dominio ? normalizarDominio(v.dominio) : null;
+      if(dom){
+        const dup = sim.catalogo.find(x => x.dominio && x.dominio.toUpperCase() === dom);
+        if(dup){
+          error("El dominio '" + dom + "' ya está registrado en la unidad " + dup.codigo);
+          volverAlMenu(); return;
+        }
+      }
+      v.dominio = dom;
+      registrar(v);
+      ok("Vehículo registrado con el código " + v.codigo + ".");
+      ficha(v);
+      volverAlMenu();
+    });
+  }
+
+  /* ---------------- 2. listado ---------------- */
+  function iniciarListar(){
+    titulo("Listado de catálogo");
+    opciones("¿Cómo desea filtrar el listado?",
+      ["1) Todos los vehículos","2) Por tipo","3) Por marca","4) Por condición","5) Por estado comercial","6) Por texto","0) Volver"]);
+    iniciarFlujo("listar", [{clave:"op", tipo:"entero", etiqueta:"Opción", min:0, max:6}], d => {
+      if(d.op === 0){ volverAlMenu(); return; }
+      if(d.op === 1){ imprimirListado(ordenarPorCodigo(sim.catalogo)); volverAlMenu(); return; }
+      if(d.op === 2){
+        iniciarFlujo("tipo", [{clave:"sel", tipo:"opcion", etiqueta:"Tipo de vehículo", opciones:["Automóvil","Camioneta","Motocicleta"]}], x => {
+          imprimirListado(ordenarPorCodigo(sim.catalogo.filter(v => v.tipo === x.sel)));
+          volverAlMenu();
+        });
+        return;
+      }
+      if(d.op === 3){
+        iniciarFlujo("marca", [{clave:"sel", tipo:"opcion", etiqueta:"Marca", opciones:MARCAS}], x => {
+          imprimirListado(ordenarPorCodigo(sim.catalogo.filter(v => v.marca === x.sel)));
+          volverAlMenu();
+        });
+        return;
+      }
+      if(d.op === 4){
+        iniciarFlujo("cond", [{clave:"sel", tipo:"opcion", etiqueta:"Condición", opciones:["Nuevo (0 km)","Usado"], valores:["NUEVO","USADO"]}], x => {
+          imprimirListado(ordenarPorCodigo(sim.catalogo.filter(v => v.condicion === x.sel)));
+          volverAlMenu();
+        });
+        return;
+      }
+      if(d.op === 5){
+        iniciarFlujo("estado", [{clave:"sel", tipo:"opcion", etiqueta:"Estado comercial", opciones:["Disponible","Reservado","Vendido"], valores:["DISPONIBLE","RESERVADO","VENDIDO"]}], x => {
+          imprimirListado(ordenarPorCodigo(sim.catalogo.filter(v => v.estado === x.sel)));
+          volverAlMenu();
+        });
+        return;
+      }
+      iniciarFlujo("texto", [{clave:"texto", tipo:"texto", etiqueta:"Texto a buscar (marca, modelo, código o dominio)"}], x => {
+        imprimirListado(ordenarPorCodigo(filtrarTexto(x.texto)));
+        volverAlMenu();
+      });
+    });
+  }
+
+  /* ---------------- 3. búsqueda ---------------- */
+  function iniciarBuscar(){
+    titulo("Buscar vehículo");
+    opciones("¿Por dónde desea buscar?", ["1) Por código interno","2) Por dominio","3) Por texto","0) Volver"]);
+    iniciarFlujo("buscar", [{clave:"op", tipo:"entero", etiqueta:"Opción", min:0, max:3}], d => {
+      if(d.op === 0){ volverAlMenu(); return; }
+      if(d.op === 1){
+        iniciarFlujo("buscarCodigo", [{clave:"codigo", tipo:"texto", etiqueta:"Código interno"}], x => {
+          const v = buscarCodigo(x.codigo);
+          if(!v) error("No se encontró ningún vehículo con código '" + x.codigo.trim() + "'");
+          else ficha(v);
+          volverAlMenu();
+        });
+        return;
+      }
+      if(d.op === 2){
+        iniciarFlujo("buscarDominio", [{clave:"dominio", tipo:"texto", etiqueta:"Dominio"}], x => {
+          const dom = normalizarDominio(x.dominio);
+          const v = sim.catalogo.find(u => u.dominio && u.dominio.toUpperCase() === dom);
+          if(!v) aviso("No hay ninguna unidad con el dominio " + x.dominio.trim() + ".");
+          else ficha(v);
+          volverAlMenu();
+        });
+        return;
+      }
+      iniciarFlujo("buscarTexto", [{clave:"texto", tipo:"texto", etiqueta:"Texto a buscar"}], x => {
+        imprimirListado(ordenarPorCodigo(filtrarTexto(x.texto)));
+        volverAlMenu();
+      });
+    });
+  }
+
+  /* ---------------- 4. precio ---------------- */
+  function iniciarPrecio(){
+    titulo("Actualizar precio");
+    iniciarFlujo("precioCodigo", [{clave:"codigo", tipo:"texto", etiqueta:"Código interno"}], d => {
+      const v = buscarCodigo(d.codigo);
+      if(!v){ error("No se encontró ningún vehículo con código '" + d.codigo.trim() + "'"); volverAlMenu(); return; }
+      ficha(v);
+      iniciarFlujo("precioValor", [
+        {clave:"precio", tipo:"decimal", etiqueta:"Nuevo precio base", min:1000, max:500000000},
+        {clave:"confirmar", tipo:"sino", etiqueta:x => "¿Confirmar el nuevo precio de " + money(x.precio) + "?"}
+      ], x => {
+        if(!x.confirmar){ aviso("Actualización cancelada."); volverAlMenu(); return; }
+        if(v.estado === "VENDIDO"){
+          error("No se puede modificar el precio de la unidad " + v.codigo + " porque ya fue vendida");
+          volverAlMenu(); return;
+        }
+        v.precioBase = x.precio;
+        ok("Precio actualizado. Nuevo precio de venta: " + money(precioVenta(v)));
+        volverAlMenu();
+      });
+    });
+  }
+
+  /* ---------------- 5. reservas ---------------- */
+  function iniciarReserva(){
+    titulo("Reservas");
+    opciones("¿Qué desea hacer?", ["1) Reservar una unidad","2) Liberar una reserva","0) Volver"]);
+    iniciarFlujo("reserva", [{clave:"op", tipo:"entero", etiqueta:"Opción", min:0, max:2}], d => {
+      if(d.op === 0){ volverAlMenu(); return; }
+      iniciarFlujo("reservaCodigo", [{clave:"codigo", tipo:"texto", etiqueta:"Código interno"}], x => {
+        const v = buscarCodigo(x.codigo);
+        if(!v){ error("No se encontró ningún vehículo con código '" + x.codigo.trim() + "'"); volverAlMenu(); return; }
+        if(d.op === 1){
+          if(v.estado !== "DISPONIBLE"){
+            error("La unidad " + v.codigo + " no está disponible: su estado es '" + estadoEtiqueta[v.estado] + "'");
+          } else {
+            v.estado = "RESERVADO";
+            ok("Unidad " + v.codigo + " reservada.");
+          }
+        } else {
+          if(v.estado !== "RESERVADO"){
+            error("La unidad " + v.codigo + " no está disponible: su estado es '" + estadoEtiqueta[v.estado] + "'");
+          } else {
+            v.estado = "DISPONIBLE";
+            ok("Reserva liberada. La unidad " + v.codigo + " vuelve a estar disponible.");
+          }
+        }
+        volverAlMenu();
+      });
+    });
+  }
+
+  /* ---------------- 6. venta ---------------- */
+  function fechaCorta(fecha){
+    const p = n => String(n).padStart(2,"0");
+    return p(fecha.getDate()) + "/" + p(fecha.getMonth()+1) + "/" + fecha.getFullYear()
+      + " " + p(fecha.getHours()) + ":" + p(fecha.getMinutes());
+  }
+
+  function comprobante(venta){
+    const lineas = [];
+    lineas.push("N° de operación : " + venta.numero);
+    lineas.push("Fecha           : " + fechaCorta(venta.fecha));
+    lineas.push("Vehículo        : [" + venta.codigo + "] " + venta.descripcion);
+    lineas.push("Comprador       : " + venta.comprador.nombre + " (Doc. " + venta.comprador.documento + ")");
+    lineas.push("Forma de pago   : " + venta.pago.label + " (" + venta.pago.ajuste + ")");
+    lineas.push("Precio de lista : " + money(venta.precio));
+    lineas.push("TOTAL A PAGAR   : " + money(venta.total));
+    return lineas.join("\n");
+  }
+
+  function iniciarVenta(){
+    titulo("Registrar venta");
+    iniciarFlujo("ventaCodigo", [{clave:"codigo", tipo:"texto", etiqueta:"Código de la unidad"}], d => {
+      const v = buscarCodigo(d.codigo);
+      if(!v){ error("No se encontró ningún vehículo con código '" + d.codigo.trim() + "'"); volverAlMenu(); return; }
+      ficha(v);
+      if(v.estado !== "DISPONIBLE"){
+        error("La unidad " + v.codigo + " no está disponible: su estado es '" + estadoEtiqueta[v.estado] + "'");
+        volverAlMenu(); return;
+      }
+      pedirVenta(v);
+    });
+  }
+
+  function pedirVenta(v){
+    const pasos = [
+      {clave:"nombre", tipo:"texto", etiqueta:"Nombre y apellido del comprador", regla:t=>t.length>=3&&t.length<=80, mensaje:"El nombre debe tener entre 3 y 80 caracteres."},
+      {clave:"documento", tipo:"texto", etiqueta:"Documento (7 a 11 dígitos, sin puntos)", regla:t=>/^\d{7,11}$/.test(t), mensaje:"El documento debe contener solo dígitos (7 a 11)."},
+      {clave:"telefono", tipo:"texto", etiqueta:"Teléfono de contacto [ENTER = no informado]", opcional:true},
+      {clave:"email", tipo:"texto", etiqueta:"Correo electrónico [ENTER = no informado]", opcional:true},
+      {clave:"pago", tipo:"opcion", etiqueta:"Forma de pago", opciones:PAGOS.map(p => p.label + " (" + p.ajuste + ")"), valores:PAGOS.map(p => p.id)},
+      {clave:"_preview", tipo:"info", texto:d => {
+        const pago = PAGOS.find(p => p.id === d.pago);
+        const precio = precioVenta(v);
+        return "Precio de lista: " + money(precio) + " · Total con " + pago.label + ": " + money(totalPago(precio,pago));
+      }},
+      {clave:"confirmar", tipo:"sino", etiqueta:"¿Confirmar la venta?"}
+    ];
+    iniciarFlujo("ventaDatos", pasos, d => {
+      if(!d.confirmar){ aviso("Venta cancelada."); volverAlMenu(); return; }
+      const pago = PAGOS.find(p => p.id === d.pago);
+      sim.contadorVentas++;
+      const precio = precioVenta(v);
+      const venta = {
+        numero:sim.contadorVentas,
+        codigo:v.codigo,
+        descripcion:descripcionCorta(v) + " · " + detalle(v),
+        comprador:{nombre:d.nombre, documento:d.documento, telefono:d.telefono || "no informado", email:d.email || "no informado"},
+        pago:pago, precio:precio, total:totalPago(precio,pago), fecha:new Date()
+      };
+      v.estado = "VENDIDO";
+      sim.ventas.push(venta);
+      ok("Venta registrada.");
+      titulo("Comprobante de venta");
+      bloque(comprobante(venta));
+      escribir(SEP, "sep");
+      volverAlMenu();
+    });
+  }
+
+  /* ---------------- 7. eliminar ---------------- */
+  function iniciarEliminar(){
+    titulo("Eliminar vehículo");
+    iniciarFlujo("eliminarCodigo", [{clave:"codigo", tipo:"texto", etiqueta:"Código interno"}], d => {
+      const v = buscarCodigo(d.codigo);
+      if(!v){ error("No se encontró ningún vehículo con código '" + d.codigo.trim() + "'"); volverAlMenu(); return; }
+      ficha(v);
+      iniciarFlujo("eliminarConfirmar", [{clave:"confirmar", tipo:"sino", etiqueta:"¿Eliminar definitivamente la unidad " + v.codigo + "?"}], x => {
+        if(!x.confirmar){ aviso("Eliminación cancelada."); volverAlMenu(); return; }
+        if(v.estado === "VENDIDO"){
+          error("No se puede eliminar la unidad " + v.codigo + ": tiene una venta registrada");
+          volverAlMenu(); return;
+        }
+        sim.catalogo = sim.catalogo.filter(u => u !== v);
+        ok("Unidad eliminada del catálogo.");
+        volverAlMenu();
+      });
+    });
+  }
+
+  /* ---------------- 8. reportes ---------------- */
+  function cajaReporte(){
+    const box = document.createElement("div");
+    box.className = "report";
+    out.appendChild(box);
+    return box;
+  }
+  function filaReporte(box, etiqueta, valor){
+    const row = document.createElement("div");
+    row.className = "rrow";
+    const a = document.createElement("span"); a.className="rlabel"; a.textContent = etiqueta;
+    const b = document.createElement("span"); b.className="rval"; b.textContent = valor;
+    row.appendChild(a); row.appendChild(b); box.appendChild(row);
+  }
+  function barras(items){
+    const box = document.createElement("div");
+    box.className = "bars";
+    const max = Math.max.apply(null, items.map(i => i.n).concat([1]));
+    items.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "bar-row";
+      const label = document.createElement("span"); label.className="bar-label"; label.textContent = item.k;
+      const num = document.createElement("span"); num.className="bar-num"; num.textContent = item.n;
+      const track = document.createElement("span"); track.className="bar-track";
+      const fill = document.createElement("span"); fill.className="bar-fill";
+      fill.style.width = Math.max(2, Math.round(item.n/max*100)) + "%";
+      track.appendChild(fill);
+      row.appendChild(label); row.appendChild(num); row.appendChild(track);
+      box.appendChild(row);
+    });
+    out.appendChild(box);
+  }
+
+  function mostrarReportes(){
+    const cat = sim.catalogo;
+    const ventas = sim.ventas;
+    const disponibles = cat.filter(v => v.estado === "DISPONIBLE");
+    const precios = disponibles.map(precioVenta);
+    const suma = precios.reduce((a,b) => a+b, 0);
+    const prom = precios.length ? r2(suma/precios.length) : 0;
+    const ordenados = disponibles.slice().sort((a,b) =>
+      (precioVenta(a)-precioVenta(b)) || a.marca.localeCompare(b.marca) || a.modelo.localeCompare(b.modelo));
+
+    titulo("Reporte de inventario");
+    escribir("-".repeat(70), "sep");
+    const box = cajaReporte();
+    filaReporte(box, "Unidades", String(cat.length));
+    filaReporte(box, "Disponibles", String(disponibles.length));
+    filaReporte(box, "Reservadas", String(cat.filter(v=>v.estado==="RESERVADO").length));
+    filaReporte(box, "Vendidas", String(cat.filter(v=>v.estado==="VENDIDO").length));
+
+    escribir("Por tipo de vehículo:", "info");
+    barras(["Automóvil","Camioneta","Motocicleta"].map(t => ({k:t, n:cat.filter(v=>v.tipo===t).length})));
+
+    escribir("Por marca (de mayor a menor):", "info");
+    const marcas = {};
+    cat.forEach(v => { marcas[v.marca] = (marcas[v.marca] || 0) + 1; });
+    barras(Object.keys(marcas).map(k => ({k:k, n:marcas[k]}))
+      .sort((a,b) => b.n - a.n || a.k.localeCompare(b.k)));
+
+    escribir("Por condición:", "info");
+    const cond = cajaReporte();
+    filaReporte(cond, "Nuevo (0 km)", String(cat.filter(v=>v.condicion==="NUEVO").length));
+    filaReporte(cond, "Usado", String(cat.filter(v=>v.condicion==="USADO").length));
+
+    escribir("Por estado comercial:", "info");
+    const est = cajaReporte();
+    filaReporte(est, "Disponible", String(disponibles.length));
+    filaReporte(est, "Reservado", String(cat.filter(v=>v.estado==="RESERVADO").length));
+    filaReporte(est, "Vendido", String(cat.filter(v=>v.estado==="VENDIDO").length));
+
+    escribir("-".repeat(70), "sep");
+    const fin = cajaReporte();
+    filaReporte(fin, "Precio promedio disponible", money(prom));
+    filaReporte(fin, "Valor del stock disponible", money(r2(suma)));
+    if(ordenados.length){
+      const caro = ordenados[ordenados.length-1];
+      const barato = ordenados[0];
+      filaReporte(fin, "Unidad más cara", "[" + caro.codigo + "] " + descripcionCorta(caro) + " · " + money(precioVenta(caro)));
+      filaReporte(fin, "Unidad más barata", "[" + barato.codigo + "] " + descripcionCorta(barato) + " · " + money(precioVenta(barato)));
+    }
+    if(ventas.length){
+      const total = r2(ventas.reduce((a,v) => a+v.total, 0));
+      const ultima = ventas.slice().sort((a,b) => b.numero-a.numero)[0];
+      filaReporte(fin, "Ventas registradas", String(ventas.length));
+      filaReporte(fin, "Facturación acumulada", money(total));
+      filaReporte(fin, "Última operación", "#" + ultima.numero + " · " + fechaCorta(ultima.fecha) + " · " + money(ultima.total));
+    } else {
+      filaReporte(fin, "Ventas registradas", "0");
+      filaReporte(fin, "Facturación acumulada", money(0));
+    }
+
+    titulo("Ventas registradas");
+    if(!ventas.length){
+      aviso("Todavía no hay ventas registradas.");
+    } else {
+      const filas = ventas.slice().sort((a,b) => a.numero-b.numero).map(v => [
+        "#" + v.numero, fechaCorta(v.fecha), {texto:v.descripcion}, {texto:v.comprador.nombre},
+        {texto:money(v.total), num:true}
+      ]);
+      tabla(["N°","FECHA","VEHÍCULO","COMPRADOR","TOTAL"], filas);
+      const total = r2(ventas.reduce((a,v) => a+v.total, 0));
+      info("Facturación acumulada: " + money(total));
+    }
+    volverAlMenu();
+  }
+
+  /* ---------------- 9. demo ---------------- */
+  function recargarDemo(){
+    if(sim.catalogo.length) aviso("Esto reemplaza el catálogo actual y borra las ventas registradas.");
+    iniciarFlujo("demo", [{clave:"confirmar", tipo:"sino", etiqueta:"¿Cargar el catálogo de ejemplo?"}], d => {
+      if(!d.confirmar){ aviso("Carga cancelada."); volverAlMenu(); return; }
+      cargarDemo();
+      ok("Catálogo de ejemplo cargado: " + sim.catalogo.length + " unidades y " + sim.ventas.length + " ventas.");
+      info("Sugerencia: use la opción 8 para ver los reportes.");
+      actualizarStats();
+      volverAlMenu();
+    });
+  }
+
+  /* ---------------- panel de estado ---------------- */
+  function actualizarStats(){
+    const cat = sim.catalogo;
+    $("#simStatTotal").textContent = cat.length;
+    $("#simStatDisp").textContent = cat.filter(v => v.estado === "DISPONIBLE").length;
+    $("#simStatRes").textContent = cat.filter(v => v.estado === "RESERVADO").length;
+    $("#simStatVend").textContent = cat.filter(v => v.estado === "VENDIDO").length;
+    $("#simStatVentas").textContent = sim.ventas.length;
+    const fact = sim.ventas.reduce((a,v) => a+v.total, 0);
+    $("#simStatFact").textContent = sim.ventas.length ? money(r2(fact)) : "—";
+  }
+
+  function reiniciarSimulador(){
+    out.innerHTML = "";
+    sim = { catalogo:[], ventas:[], contadorVentas:0, contadores:{}, flujo:null, prompt:"", terminado:false };
+    input.disabled = false;
+    cargarDemo();
+    actualizarStats();
+    mostrarMenu();
+  }
+
+  /* ---------------- eventos ---------------- */
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    if(input.disabled) return;
+    const valor = input.value;
+    input.value = "";
+    enviar(valor);
+  });
+
+  $("#simReset").addEventListener("click", reiniciarSimulador);
+
+  /* arranque */
+  cargarDemo();
+  actualizarStats();
+  mostrarMenu();
+})();
+</script>
+
+<script>
+/* =====================================================================
+   CALCULADORA DE PRECIOS
+   ===================================================================== */
+(function(){
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const TASAS = {
+    "Automóvil":[0.060,0.0025,0.45],
+    "Camioneta":[0.045,0.0015,0.35],
+    "Motocicleta":[0.090,0.0040,0.55]
+  };
+  const PAGOS = {
+    EFECTIVO:{label:"Efectivo", ajuste:"sin ajustes", recargo:0, descuento:0},
+    TRANSFERENCIA:{label:"Transferencia bancaria", ajuste:"5 % de descuento", recargo:0, descuento:0.05},
+    TARJETA_CREDITO:{label:"Tarjeta de crédito", ajuste:"10 % de recargo", recargo:0.10, descuento:0},
+    FINANCIADO:{label:"Plan de financiación", ajuste:"15 % de recargo", recargo:0.15, descuento:0}
+  };
+  const MONEDA = new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",minimumFractionDigits:2,maximumFractionDigits:2});
+  const DEC = new Intl.NumberFormat("es-AR",{minimumFractionDigits:2,maximumFractionDigits:3});
+  const money = n => MONEDA.format(n).replace(/\u00a0/g," ");
+  const pct = n => DEC.format(n) + " %";
+  const r2 = n => Math.round(n*100)/100;
+
+  const tipo = $("#calcTipo"), anio = $("#calcAnio"), km = $("#calcKm"), base = $("#calcBase"),
+        pago = $("#calcPago"), alerta = $("#calcAlert"), precioEl = $("#calcPrice"),
+        breakdown = $("#calcBreakdown"), totalEl = $("#calcTotal"), payDesc = $("#calcPayDesc"),
+        formula = $("#calcFormula"), rates = $("#calcRates"), kmField = $("#kmField");
+  let condicion = "USADO";
+
+  function setCondicion(c){
+    condicion = c;
+    document.querySelectorAll("#calcCond button").forEach(b => {
+      const on = b.dataset.cond === c;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    km.disabled = c === "NUEVO";
+    kmField.style.opacity = c === "NUEVO" ? ".45" : "1";
+    calcular();
+  }
+  document.querySelectorAll("#calcCond button").forEach(b => {
+    b.addEventListener("click", () => setCondicion(b.dataset.cond));
+  });
+
+  function fila(etiqueta, valor){
+    const d = document.createElement("div");
+    d.className = "kv";
+    const s = document.createElement("span"); s.textContent = etiqueta;
+    const b = document.createElement("b"); b.textContent = valor;
+    d.appendChild(s); d.appendChild(b);
+    breakdown.appendChild(d);
+  }
+
+  function calcular(){
+    alerta.classList.remove("show");
+    const t = tipo.value;
+    const a = parseInt(anio.value,10);
+    const k = Math.max(0, parseInt(km.value,10) || 0);
+    const b = Number(base.value);
+    const pg = PAGOS[pago.value];
+
+    if(!Number.isFinite(a) || a < 1980 || a > 2027){
+      alerta.textContent = "El año debe estar entre 1980 y 2027.";
+      alerta.classList.add("show"); return;
+    }
+    if(condicion === "USADO" && (k < 1 || k > 1000000)){
+      alerta.textContent = "Un usado debe tener entre 1 y 1.000.000 km.";
+      alerta.classList.add("show"); return;
+    }
+    if(!Number.isFinite(b) || b < 1000 || b > 500000000){
+      alerta.textContent = "El precio base debe estar entre $1.000 y $500.000.000.";
+      alerta.classList.add("show"); return;
+    }
+    if(condicion === "USADO" && a > 2026){
+      alerta.textContent = "Un vehículo usado no puede ser de un año posterior a 2026.";
+      alerta.classList.add("show"); return;
+    }
+
+    const tasas = TASAS[t];
+    rates.innerHTML = "";
+    [[ "Anual", tasas[0]*100 + " %" ],
+     [ "Cada 10.000 km", tasas[1]*100 + " %" ],
+     [ "Tope", tasas[2]*100 + " %" ]].forEach(x => {
+      const sp = document.createElement("span");
+      sp.className = "rate-pill";
+      sp.innerHTML = x[0] + " <b>" + x[1].replace(".",",") + "</b>";
+      rates.appendChild(sp);
+    });
+
+    breakdown.innerHTML = "";
+    let precio;
+
+    if(condicion === "NUEVO"){
+      const entrega = r2(b*0.03);
+      precio = r2(b*1.03);
+      fila("Precio base", money(b));
+      fila("Gastos de entrega y patentamiento", "+ " + money(entrega) + " (3 %)");
+      fila("Depreciación", "no aplica (0 km)");
+      fila("Precio de venta", money(precio));
+      formula.innerHTML = money(b) + " × 1,03 = <b>" + money(precio) + "</b>";
+    } else {
+      const antig = Math.max(1, 2026 - a);
+      const depAnual = tasas[0]*antig;
+      const depKm = tasas[1]*(k/10000);
+      const sinTope = depAnual + depKm;
+      const aplicada = Math.min(tasas[2], Math.max(0, sinTope));
+      precio = r2(b*(1-aplicada));
+      fila("Años de antigüedad", antig + " año" + (antig === 1 ? "" : "s"));
+      fila("Depreciación por antigüedad", pct(depAnual*100));
+      fila("Depreciación por kilometraje", pct(depKm*100));
+      fila("Depreciación sin tope", pct(sinTope*100));
+      fila("Tope del tipo", pct(tasas[2]*100));
+      fila("Depreciación aplicada", pct(aplicada*100));
+      fila("Precio base", money(b));
+      fila("Precio de venta", money(precio));
+      formula.innerHTML = money(b) + " × (1 − " + pct(aplicada*100) + ") = <b>" + money(precio) + "</b>";
+      if(sinTope > tasas[2]){
+        formula.innerHTML += "<br><span style='color:#fcd34d'>Se aplicó el tope: la depreciación calculada era " + pct(sinTope*100) + ".</span>";
+      }
+    }
+
+    const total = r2(precio*(1+pg.recargo)*(1+pg.descuento*-1));
+    precioEl.textContent = money(precio);
+    totalEl.textContent = money(total);
+    payDesc.textContent = pg.label + " · " + pg.ajuste;
+    if(pg.descuento > 0){
+      formula.innerHTML += "<br>" + money(precio) + " × (1 − 5 %) → <b>" + money(total) + "</b>";
+    } else if(pg.recargo > 0){
+      formula.innerHTML += "<br>" + money(precio) + " × (1 + " + (pg.recargo*100) + " %) → <b>" + money(total) + "</b>";
+    } else {
+      formula.innerHTML += "<br>Sin ajuste de pago → <b>" + money(total) + "</b>";
+    }
+  }
+
+  [tipo,anio,km,base,pago].forEach(el => {
+    el.addEventListener("input", calcular);
+    el.addEventListener("change", calcular);
+  });
+  setCondicion("USADO");
+})();
+</script>
+
+<script>
+/* =====================================================================
+   EXPLORADOR DE ARQUITECTURA
+   ===================================================================== */
+(function(){
+  "use strict";
+  const LAYERS = {
+    consola: {
+      tag:"presentación", title:"consola", line:"Menús, formularios y mensajes",
+      desc:"Traduce la opción elegida por el operador en una llamada al negocio y presenta el resultado. Captura las excepciones propias para que un error de datos nunca cierre la aplicación.",
+      files:["MenuPrincipal.java","FormularioVehiculo.java","EntradaConsola.java","TablaVehiculos.java","VistaReportes.java"],
+      does:["Lee teclado y escribe en consola.","Valida formato y rango en el momento de la carga.","Pide confirmaciones S/N antes de operar.","Captura ConcesionariaException y muestra el mensaje."],
+      not:["No calcula precios.","No modifica el catálogo directamente.","No decide reglas de compatibilidad."]
+    },
+    negocio: {
+      tag:"reglas", title:"negocio", line:"El corazón de las reglas",
+      desc:"Mantiene el catálogo y las ventas, aplica validaciones cruzadas, controla dominios duplicados, asigna códigos y calcula los indicadores que pide la dirección.",
+      files:["Concesionaria.java","ValidadorVehiculo.java","GeneradorCodigos.java","FiltroVehiculo.java","GeneradorReportes.java","ReporteInventario.java","DatosDemo.java"],
+      does:["Valida datos antes de tocar las colecciones.","Controla transiciones de estado comercial.","Genera códigos correlativos por tipo.","Devuelve listas inmutables."],
+      not:["No imprime ni lee del teclado.","No formatea moneda.","No abre menús."]
+    },
+    modelo: {
+      tag:"dominio", title:"modelo", line:"El diseño del negocio",
+      desc:"Representa vehículos, clientes y ventas. Define el contrato comercial, la jerarquía abstracta y el cálculo polimórfico del precio. No sabe que existe una consola.",
+      files:["VehiculoVendible.java","Vehiculo.java","Automovil.java","Camioneta.java","Motocicleta.java","Cliente.java","Venta.java","enums"],
+      does:["Protege invariantes mínimas con excepciones de programación.","Calcula el precio con una plantilla final.","Expone getters/setters JavaBean.","Implementa equals, hashCode, compareTo y toString."],
+      not:["No valida rangos de negocio.","No conoce Scanner ni System.out.","No decide cuándo vender."]
+    },
+    excepciones: {
+      tag:"transversal", title:"excepciones · util", line:"Errores propios y formato común",
+      desc:"Una jerarquía checked obliga a tratar los fallos esperables. util centraliza el Locale es-AR para que todos los importes se vean igual en cualquier pantalla.",
+      files:["ConcesionariaException.java","DatosInvalidosException.java","VehiculoDuplicadoException.java","VehiculoNoEncontradoException.java","VehiculoNoDisponibleException.java","OperacionNoPermitidaException.java","OperacionCanceladaException.java","Formato.java"],
+      does:["Cada excepción lleva el contexto necesario para el mensaje.","DatosInvalidosException informa el campo.","Formato centraliza moneda, enteros y porcentajes."],
+      not:["No reemplaza errores de programación (IllegalArgumentException).","No imprime mensajes por sí sola.","No contiene reglas de precio."]
+    }
+  };
+  const $ = s => document.querySelector(s);
+  const detail = $("#layerDetail");
+  const layers = document.querySelectorAll(".layer");
+
+  function pintar(key){
+    const l = LAYERS[key];
+    layers.forEach(el => {
+      const on = el.dataset.layer === key;
+      el.classList.toggle("active", on);
+      el.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    let html = '<h3><span class="icon">' + l.tag.charAt(0).toUpperCase() + '</span>' + l.title + '</h3>';
+    html += '<div class="tagline">capa ' + l.tag + ' · ' + l.line + '</div>';
+    html += '<p>' + l.desc + '</p>';
+    html += '<h4>Qué hace</h4><ul>' + l.does.map(x => '<li>' + x + '</li>').join("") + '</ul>';
+    html += '<h4>Qué no hace</h4><ul>' + l.not.map(x => '<li>' + x + '</li>').join("") + '</ul>';
+    html += '<h4>Archivos</h4><div class="files-mini">' + l.files.map(f => '<code>' + f + '</code>').join("") + '</div>';
+    detail.innerHTML = html;
+  }
+  layers.forEach(el => {
+    el.addEventListener("click", () => pintar(el.dataset.layer));
+    el.addEventListener("keydown", e => {
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); pintar(el.dataset.layer); }
+    });
+  });
+  pintar("consola");
+})();
+</script>
+
+<script>
+/* =====================================================================
+   EXPLORADOR DE CLASES
+   ===================================================================== */
+(function(){
+  "use strict";
+  const CLASSES = {
+    VehiculoVendible: {
+      kind:"interfaz", pkg:"modelo",
+      desc:"Contrato comercial que cumple todo vehículo publicado. Consola y negocio trabajan contra esta interfaz: agregar un tipo nuevo no obliga a tocar los menús.",
+      members:["String getCodigo()","String getDescripcionCorta()","String getFichaComercial()","double calcularPrecioVenta()","boolean estaDisponible()","void reservar()","void liberarReserva()","void vender()"],
+      tags:["contrato","comportamiento","desacopla la consola"]
+    },
+    Vehiculo: {
+      kind:"clase abstracta", pkg:"modelo",
+      desc:"Base de todos los vehículos. Reúne lo común, implementa el contrato comercial y deja abstracto lo que cambia por tipo. calcularPrecioVenta() es final: fija fórmula y redondeo.",
+      members:["String codigo","Marca marca","String modelo","Integer anio","Color color","Double precioBase","Condicion condicion","Integer kilometraje","String dominio","EstadoComercial estado","double calcularPrecioVenta()  final","double getPorcentajeDepreciacion()","abstract double calcularDepreciacion()","abstract String getDetalleTecnico()","equals · hashCode · compareTo · toString"],
+      tags:["JavaBean","Serializable","Comparable<Vehiculo>","plantilla + polimorfismo"]
+    },
+    Automovil: {
+      kind:"clase concreta", pkg:"modelo",
+      desc:"Automóvil de pasajeros. Agrega carrocería y cantidad de puertas. Deprecia 6 % por año y 0,25 % por cada 10.000 km, con tope del 45 %.",
+      members:["TipoCarroceria carroceria","Integer cantidadPuertas","String getTipoVehiculo()","String getDetalleTecnico()","String getPrefijoCodigo() → AUT","double calcularDepreciacion()","double getDepreciacionMaxima()"],
+      tags:["hereda de Vehiculo","carrocería compatible","2 a 5 puertas"]
+    },
+    Camioneta: {
+      kind:"clase concreta", pkg:"modelo",
+      desc:"Vehículo de carga. Agrega carrocería pick-up/furgón/SUV, capacidad en kg y cabina simple o doble. Deprecia 4,5 % por año y 0,15 % por cada 10.000 km, tope 35 %.",
+      members:["TipoCarroceria carroceria","Double capacidadCargaKg","Boolean dobleCabina","String getPrefijoCodigo() → CAM","double calcularDepreciacion()","String getDetalleTecnico()"],
+      tags:["hereda de Vehiculo","carga 500 a 20.000 kg","tope 35 %"]
+    },
+    Motocicleta: {
+      kind:"clase concreta", pkg:"modelo",
+      desc:"Motocicleta con tipo de uso y cilindrada. Deprecia 9 % por año y 0,40 % por cada 10.000 km, con tope del 55 %: la curva más agresiva de las tres.",
+      members:["TipoMotocicleta tipo","Integer cilindradaCc","String getPrefijoCodigo() → MOT","double calcularDepreciacion()","String getDetalleTecnico()"],
+      tags:["hereda de Vehiculo","50 a 2.000 cc","dominio A123BCD"]
+    },
+    Cliente: {
+      kind:"JavaBean", pkg:"modelo",
+      desc:"Comprador de una unidad. Cumple la convención JavaBean: constructor sin argumentos, atributos privados y pares getter/setter. Sus datos se validan en la capa de negocio.",
+      members:["String nombre","String documento","String telefono","String email","Cliente()","Cliente(String nombre, String documento)","getters y setters","toString() → nombre (Doc. documento)"],
+      tags:["JavaBean","nombre 3 a 80","documento 7 a 11 dígitos"]
+    },
+    Venta: {
+      kind:"POJO inmutable", pkg:"modelo",
+      desc:"Comprobante histórico de una operación. No tiene setters: una vez emitido no se modifica. Copia los datos del vehículo y del comprador al momento de la venta.",
+      members:["int numero","String codigoVehiculo","String descripcionVehiculo","Cliente comprador","FormaDePago formaDePago","double precioVenta","double total","LocalDateTime fecha","String getComprobante()","String getFechaFormateada()"],
+      tags:["POJO","inmutable","no depende de frameworks"]
+    }
+  };
+  const $ = s => document.querySelector(s);
+  const detail = $("#classDetail");
+  const nodes = document.querySelectorAll("[data-class]");
+
+  function pintar(key){
+    const c = CLASSES[key];
+    nodes.forEach(n => n.classList.toggle("active", n.dataset.class === key));
+    let html = '<h3>' + key + '<span class="kind">' + c.kind + '</span></h3>';
+    html += '<div class="tagline">paquete ' + c.pkg + '</div>';
+    html += '<p>' + c.desc + '</p>';
+    html += '<h4>Miembros principales</h4>';
+    html += c.members.map(m => {
+      const partes = m.split("  ");
+      const firma = partes[0];
+      const nota = partes[1];
+      let nombre = firma, retorno = "";
+      const m2 = firma.match(/^(.+?)\s(\w+)\(\)$/);
+      if(m2){ retorno = m2[1]; nombre = m2[2] + "()"; }
+      return '<div class="member"><span>' + nombre + '</span>' + (retorno ? '<span class="ret">' + retorno + '</span>' : "") + (nota ? '<span class="sig">' + nota + '</span>' : "") + '</div>';
+    }).join("");
+    html += '<div class="class-meta">' + c.tags.map(t => '<span class="tag">' + t + '</span>').join("") + '</div>';
+    detail.innerHTML = html;
+  }
+  nodes.forEach(n => n.addEventListener("click", () => pintar(n.dataset.class)));
+  pintar("Vehiculo");
+})();
+</script>
+
+<script>
+/* =====================================================================
+   EXPLORADOR DE ARCHIVOS
+   ===================================================================== */
+(function(){
+  "use strict";
+  const FILES = [
+    ["raiz","Aplicacion.java",92,"main: arma las piezas, procesa los argumentos y arranca el menú"],
+    ["consola","consola/EntradaConsola.java",444,"wrapper de Scanner/PrintStream, controles de carga y detección de color"],
+    ["consola","consola/FormularioVehiculo.java",175,"alta guiada: pide y valida cada dato en orden"],
+    ["consola","consola/MenuPrincipal.java",352,"menú de 10 opciones y despacho hacia el negocio"],
+    ["consola","consola/TablaVehiculos.java",129,"tablas alineadas, fichas y listado de ventas"],
+    ["consola","consola/VistaReportes.java",100,"presentación de indicadores con barras de texto"],
+    ["modelo","modelo/VehiculoVendible.java",65,"interfaz con el contrato comercial del vehículo"],
+    ["modelo","modelo/Vehiculo.java",529,"clase abstracta, precio plantilla y métodos esenciales"],
+    ["modelo","modelo/Automovil.java",127,"subtipo auto: carrocería, puertas y depreciación"],
+    ["modelo","modelo/Camioneta.java",150,"subtipo camioneta: carga, cabina y depreciación"],
+    ["modelo","modelo/Motocicleta.java",132,"subtipo moto: tipo, cilindrada y depreciación"],
+    ["modelo","modelo/Marca.java",67,"enum de marcas con etiqueta y búsqueda desde texto"],
+    ["modelo","modelo/Color.java",63,"enum de colores con etiqueta legible"],
+    ["modelo","modelo/TipoCarroceria.java",57,"enum y compatibilidad con auto o camioneta"],
+    ["modelo","modelo/TipoMotocicleta.java",37,"enum de tipos de motocicleta"],
+    ["modelo","modelo/Condicion.java",41,"enum nuevo/usado y regla esNuevo()"],
+    ["modelo","modelo/EstadoComercial.java",42,"enum disponible/reservado/vendido"],
+    ["modelo","modelo/FormaDePago.java",64,"enum que calcula su propio recargo o descuento"],
+    ["modelo","modelo/Cliente.java",131,"JavaBean con datos del comprador"],
+    ["modelo","modelo/Venta.java",148,"POJO inmutable con el comprobante histórico"],
+    ["negocio","negocio/Concesionaria.java",306,"catálogo, ventas, estados y reglas comerciales"],
+    ["negocio","negocio/ValidadorVehiculo.java",295,"validaciones de datos, dominio y comprador"],
+    ["negocio","negocio/GeneradorCodigos.java",45,"códigos AUT/CAM/MOT correlativos con HashMap"],
+    ["negocio","negocio/FiltroVehiculo.java",129,"criterio combinable de búsqueda encadenable"],
+    ["negocio","negocio/GeneradorReportes.java",119,"indicadores con streams y Comparator"],
+    ["negocio","negocio/ReporteInventario.java",247,"POJO de salida con conteos y extremos"],
+    ["negocio","negocio/DatosDemo.java",115,"12 unidades, 2 ventas y 1 reserva de ejemplo"],
+    ["excepciones","excepciones/ConcesionariaException.java",41,"base checked de todos los errores de negocio"],
+    ["excepciones","excepciones/DatosInvalidosException.java",45,"dato inválido; informa el campo afectado"],
+    ["excepciones","excepciones/VehiculoDuplicadoException.java",45,"dominio ya registrado; informa la unidad"],
+    ["excepciones","excepciones/VehiculoNoEncontradoException.java",54,"no hay unidad para el criterio buscado"],
+    ["excepciones","excepciones/VehiculoNoDisponibleException.java",46,"la unidad no está disponible para operar"],
+    ["excepciones","excepciones/OperacionNoPermitidaException.java",26,"política comercial que prohíbe la operación"],
+    ["excepciones","excepciones/OperacionCanceladaException.java",25,"cancelación con * o fin de la entrada"],
+    ["util","util/Formato.java",71,"moneda, enteros y porcentajes con Locale es-AR"],
+    ["test","test/PruebasConcesionaria.java",479,"23 pruebas funcionales sin dependencias externas"]
+  ];
+  const $ = s => document.querySelector(s);
+  const list = $("#fileList");
+  const search = $("#fileSearch");
+  const count = $("#fileCount");
+  const filters = document.querySelectorAll("#fileFilters .filter");
+  let capa = "todos";
+
+  function pintar(){
+    const q = search.value.trim().toLowerCase();
+    const datos = FILES.filter(f => {
+      const okCapa = capa === "todos" || f[0] === capa;
+      const okTexto = !q || (f[1] + " " + f[3]).toLowerCase().includes(q);
+      return okCapa && okTexto;
+    });
+    list.innerHTML = "";
+    datos.forEach(f => {
+      const row = document.createElement("div");
+      row.className = "file-row";
+      const p = document.createElement("div");
+      p.className = "file-path";
+      const dot = document.createElement("span");
+      dot.className = "layer-dot ld-" + f[0];
+      p.appendChild(dot);
+      const partes = f[1].split("/");
+      if(partes.length > 1){
+        const dir = document.createElement("span");
+        dir.className = "dir";
+        dir.textContent = partes.slice(0,-1).join("/") + "/";
+        p.appendChild(dir);
+      }
+      p.appendChild(document.createTextNode(partes[partes.length-1]));
+      const desc = document.createElement("div");
+      desc.className = "file-desc";
+      desc.textContent = f[3];
+      const lines = document.createElement("div");
+      lines.className = "file-lines";
+      lines.textContent = f[2] + " líneas";
+      row.appendChild(p); row.appendChild(desc); row.appendChild(lines);
+      list.appendChild(row);
+    });
+    if(!datos.length){
+      const vacio = document.createElement("div");
+      vacio.className = "file-row";
+      vacio.textContent = "No hay archivos que coincidan con la búsqueda.";
+      list.appendChild(vacio);
+    }
+    const totalLineas = datos.reduce((a,f) => a+f[2], 0);
+    count.textContent = datos.length + " archivo" + (datos.length === 1 ? "" : "s") + " · " + new Intl.NumberFormat("es-AR").format(totalLineas) + " líneas";
+  }
+  search.addEventListener("input", pintar);
+  filters.forEach(b => b.addEventListener("click", () => {
+    capa = b.dataset.filter;
+    filters.forEach(x => x.classList.toggle("active", x === b));
+    pintar();
+  }));
+  pintar();
+})();
+</script>
+
+<script>
+/* =====================================================================
+   PESTAÑAS DE CÓDIGO Y COPIADO
+   ===================================================================== */
+(function(){
+  "use strict";
+  const tabs = document.querySelectorAll(".tab");
+  const nombres = {
+    template:"modelo/Vehiculo.java",
+    dep:"modelo/Automovil.java",
+    pago:"modelo/FormaDePago.java",
+    ex:"excepciones/DatosInvalidosException.java",
+    essential:"modelo/Vehiculo.java"
+  };
+  const copyTab = document.querySelector('.copy[data-copy^="code"]');
+  tabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+      tabs.forEach(t => {
+        t.classList.toggle("active", t === tab);
+        t.setAttribute("aria-selected", t === tab ? "true" : "false");
+      });
+      document.querySelectorAll(".code-panel").forEach(p => p.classList.remove("active"));
+      const key = tab.dataset.tab;
+      const panel = document.getElementById("panel-" + key);
+      if(panel) panel.classList.add("active");
+      document.getElementById("codeFile").textContent = nombres[key] || "modelo/Vehiculo.java";
+      if(copyTab) copyTab.dataset.copy = "code" + key.charAt(0).toUpperCase() + key.slice(1);
+    });
+  });
+
+  function copiar(texto, boton){
+    const listo = () => {
+      const original = boton.textContent;
+      boton.textContent = "¡Copiado!";
+      setTimeout(() => { boton.textContent = original; }, 1400);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(texto).then(listo).catch(() => respaldo(texto, listo));
+    } else {
+      respaldo(texto, listo);
+    }
+  }
+  function respaldo(texto, listo){
+    const ta = document.createElement("textarea");
+    ta.value = texto;
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); listo(); } catch(e){ /* sin permiso */ }
+    document.body.removeChild(ta);
+  }
+  document.querySelectorAll(".copy").forEach(b => {
+    b.addEventListener("click", () => {
+      const destino = document.getElementById(b.dataset.copy);
+      if(destino) copiar(destino.textContent.trim(), b);
+    });
+  });
+})();
+</script>
+
+<script>
+/* =====================================================================
+   NAVEGACIÓN, PROGRESO Y ANIMACIONES
+   ===================================================================== */
+(function(){
+  "use strict";
+  const progress = document.getElementById("progress");
+  const links = Array.from(document.querySelectorAll(".nav-links a"));
+  const sections = links.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  let ticking = false;
+
+  function actualizar(){
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - window.innerHeight;
+    const y = window.scrollY;
+    progress.style.width = (max > 0 ? Math.min(100, y/max*100) : 0) + "%";
+    let activa = sections[0];
+    sections.forEach(s => { if(s.offsetTop - 120 <= y) activa = s; });
+    links.forEach(a => a.classList.toggle("active", activa && a.getAttribute("href") === "#" + activa.id));
+    ticking = false;
+  }
+  window.addEventListener("scroll", () => {
+    if(!ticking){ ticking = true; requestAnimationFrame(actualizar); }
+  }, {passive:true});
+  actualizar();
+
+  if("IntersectionObserver" in window){
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, {threshold:.08, rootMargin:"0px 0px -40px 0px"});
+    document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+  } else {
+    document.querySelectorAll(".reveal").forEach(el => el.classList.add("in"));
+  }
+})();
+</script>
+</body>
+</html>

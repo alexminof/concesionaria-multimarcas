@@ -1,0 +1,28 @@
+# Compilación y artefactos
+out/
+dist/
+*.class
+*.jar
+
+# Entornos de desarrollo
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Sistema operativo
+Thumbs.db
+.DS_Store
+
+# Entregas empaquetadas (no versionar binarios)
+*.rar
+*.zip
+
+# Proyectos locales no relacionados: cada uno vive en su propio repositorio
+planillas-eet24/
+TFI-Probabilidad-Estadistica/
+
+# Artefactos internos de flujo de trabajo
+odd/
